@@ -349,10 +349,44 @@ async function updateRecapJour(jour) {
       // Initialisation
       updateScrollbar();
 
-      // Défilement via la barre
-      scrollbar.addEventListener("input", () => {
-        container.scrollLeft = scrollbar.value;
-      });
+      // Défilement via la barre (ordinateur et mobile)
+		scrollbar.addEventListener("input", () => {
+		  container.scrollLeft = scrollbar.value;
+		});
+
+		// Gestion tactile spécifique aux mobiles
+		if (window.matchMedia("(max-width: 768px)").matches) {
+
+		  function deplacerAvecDoigt(e) {
+			const rect = scrollbar.getBoundingClientRect();
+
+			// Position du doigt sur la barre
+			const position = e.clientX - rect.left;
+			const proportion = Math.max(0, Math.min(1, position / rect.width));
+
+			// Calcul de la position de défilement
+			const valeur = proportion * Number(scrollbar.max);
+
+			// Mise à jour immédiate du curseur et du planning
+			scrollbar.value = valeur;
+			container.scrollLeft = valeur;
+		  }
+
+		  scrollbar.addEventListener("pointerdown", (e) => {
+			if (e.pointerType !== "touch") return;
+
+			e.preventDefault();
+			scrollbar.setPointerCapture(e.pointerId);
+			deplacerAvecDoigt(e);
+		  });
+
+		  scrollbar.addEventListener("pointermove", (e) => {
+			if (e.pointerType !== "touch" || !scrollbar.hasPointerCapture(e.pointerId)) return;
+
+			e.preventDefault();
+			deplacerAvecDoigt(e);
+		  });
+		}
 
       // Défilement manuel du tableau
       container.addEventListener("scroll", () => {
