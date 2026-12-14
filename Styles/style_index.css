@@ -1,10 +1,11 @@
+
 /* =========================
    Styles globaux
 ========================= */
 body {
     font-family: 'Segoe UI Emoji', 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: url('../Images/index.png') no-repeat center center fixed;
-    background-size: cover; /* adapte l'image à l'écran */
+    background-size: cover;
     color: #333;
     margin: 0;
     padding: 0;
@@ -14,7 +15,7 @@ body {
     padding: 2rem 3rem;
     max-width: 1200px;
     margin: auto;
-    overflow-x: auto; /* Scroll horizontal si nécessaire */
+    overflow-x: auto;
 }
 
 h2 {
@@ -22,20 +23,20 @@ h2 {
     margin-bottom: 1rem;
     border-bottom: 2px solid #007ACC;
     padding-bottom: 0.3rem;
-	text-align: center; /* <- titre centré */
-	text-shadow: 
-        1px 1px 0 #f0f8ff,   /* ombre en bas à droite */
-       -1px -1px 0 #f0f8ff,  /* ombre en haut à gauche */
-        1px -1px 0 #f0f8ff,  /* ombre en haut à droite */
-       -1px 1px 0 #f0f8ff;   /* ombre en bas à gauche */
+    text-align: center;
+    text-shadow:
+        1px 1px 0 #f0f8ff,
+       -1px -1px 0 #f0f8ff,
+        1px -1px 0 #f0f8ff,
+       -1px 1px 0 #f0f8ff;
 }
 
 /* =========================
    Navigation
 ========================= */
 nav {
-    background: linear-gradient(90deg, #007ACC, #fdf3e7); /* bleu vers crème douce */
-    color: #fff; /* texte blanc sur le bleu, reste lisible */
+    background: linear-gradient(90deg, #007ACC, #fdf3e7);
+    color: #fff;
     padding: 1rem 2rem;
     display: flex;
     gap: 1.5rem;
@@ -57,19 +58,18 @@ nav a {
 }
 
 nav a:hover {
-    background-color: rgba(255, 255, 255, 0.2); /* survol doux */
-    color: #fdf3e7; /* couleur rappelant le gradient */
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #fdf3e7;
 }
-
 
 /* =========================
    Tableaux généraux
 ========================= */
 table {
     width: 100%;
-    border-collapse: separate; /* pour arrondir les coins */
+    border-collapse: separate;
     border-spacing: 0;
-    background-color: transparent; /* fond transparent */
+    background-color: transparent;
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
     border-radius: 8px;
     overflow: hidden;
@@ -88,7 +88,7 @@ thead th {
     padding: 0.75rem 1rem;
     text-align: center;
     font-weight: 700;
-    border-radius: 0; /* arrondi supprimé pour la première ligne */
+    border-radius: 0;
 }
 
 tbody td {
@@ -115,19 +115,19 @@ p .centered-reminder {
     margin: 1em 0;
     color: #d35400;
     font-style: italic;
-	text-shadow: 
-        1px 1px 0 #f5b882,   /* bas droite */
-       -1px -1px 0 #f5b882,  /* haut gauche */
-        1px -1px 0 #f5b882,  /* haut droite */
-       -1px 1px 0 #f5b882;   /* bas gauche */
+    text-shadow:
+        1px 1px 0 #f5b882,
+       -1px -1px 0 #f5b882,
+        1px -1px 0 #f5b882,
+       -1px 1px 0 #f5b882;
 }
 
 /* =========================
    Styles "Excel-like"
 ========================= */
 .excel-table {
-    table-layout: fixed; /* répartit la largeur uniformément */
-    width: 100%; /* prend toute la largeur du conteneur */
+    table-layout: fixed;
+    width: 100%;
 }
 
 /* En-tête */
@@ -148,14 +148,14 @@ p .centered-reminder {
 
 /* Alternance des lignes du tbody */
 .excel-table tbody tr:nth-child(odd) {
-    background-color: #ffffff; /* lignes impaires : blanc */
+    background-color: #ffffff;
 }
 
 .excel-table tbody tr:nth-child(even) {
-    background-color: #f0f8ff; /* lignes paires : bleu très clair */
+    background-color: #f0f8ff;
 }
 
-/* Hauteur augmentée pour toutes les lignes du tbody */
+/* Hauteur des lignes */
 .excel-table tbody tr:nth-child(n+1) td {
     padding-top: 0.8rem;
     padding-bottom: 0.8rem;
@@ -192,7 +192,7 @@ p .centered-reminder {
 }
 
 /* =========================
-   Bouton de suppression dans tableau
+   Bouton de suppression
 ========================= */
 table.excel-table td {
     position: relative;
@@ -218,8 +218,8 @@ table.excel-table td {
 }
 
 #clearAllBtn {
-    background: #007ACC;           /* bleu du nav/tableau */
-    color: #fff;                   /* texte blanc */
+    background: #007ACC;
+    color: #fff;
     border: none;
     border-radius: 6px;
     padding: 0.6rem 1.2rem;
@@ -231,8 +231,75 @@ table.excel-table td {
 }
 
 #clearAllBtn:hover {
-    background: #3399FF;           /* bleu plus clair au survol */
+    background: #3399FF;
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0,0,0,0.2);
 }
 
+
+/* =========================================
+   ADAPTATION MOBILE
+   Uniquement pour les écrans de 768px max
+========================================= */
+
+@media screen and (max-width: 768px) {
+
+    /* Réduire les marges autour du tableau */
+    .container {
+        padding: 1rem 0.75rem;
+        overflow-x: auto;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Tableau plus large que l'écran */
+    #ingredientsTable {
+        width: 1430px;
+        min-width: 1430px;
+        table-layout: auto;
+        overflow: visible;
+    }
+
+    /* Donner une vraie largeur aux colonnes */
+    #ingredientsTable th,
+    #ingredientsTable td {
+        width: 130px;
+        min-width: 130px;
+        max-width: 130px;
+        box-sizing: border-box;
+        padding: 10px 6px;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: break-word;
+        vertical-align: middle;
+        font-size: 15px;
+    }
+
+    /* Titres des catégories */
+    #ingredientsTable thead th {
+        line-height: 1.4;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    /* Champs d'ajout */
+    #inputRow input {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        font-size: 14px;
+    }
+
+    /* Ingrédients */
+    #ingredientsTable tbody td {
+        font-size: 15px;
+        line-height: 1.4;
+    }
+
+    /* Boutons de suppression */
+    #ingredientsTable .delete-btn {
+        font-size: 18px;
+        padding: 2px 5px;
+    }
+
+}
