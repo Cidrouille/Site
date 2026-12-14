@@ -24,8 +24,6 @@
   <!-- ===== CONTENEUR PRINCIPAL ===== -->
   <div class="container">
     <section id="courses">
-
-      <!-- ===== TITRE ===== -->
       <h2>Liste de Courses</h2>
 
       <!-- ===== FORMULAIRE AJOUT MANUEL ===== -->
@@ -43,7 +41,7 @@
         <button id="addManualBtn">Ajouter</button>
       </div>
 
-      <!-- ===== BOUTON SUPPRESSION ===== -->
+      <!-- ===== SUPPRESSION DES INGRÉDIENTS MANUELS ===== -->
       <div style="text-align:center; margin-bottom:20px;">
         <button id="clearManualBtn"
           style="background-color:#e74c3c; color:white; border:none;
@@ -52,38 +50,32 @@
         </button>
       </div>
 
-      <!-- ===== TABLEAU INDÉPENDANT ET DÉFILANT ===== -->
-      <div class="table-responsive">
+      <!-- ===== TABLEAU LISTE DE COURSES ===== -->
+      <table class="excel-table dotted-borders" id="coursesTable">
+        <thead>
+          <tr>
+            <th>🍓 Fruits &amp; Légumes</th>
+            <th>🥩 Viandes &amp; Poissons</th>
+            <th>🧀 Produits Laitiers</th>
+            <th>🥖 Boulangerie &amp; Céréales</th>
+            <th>🧂 Épicerie salée</th>
+            <th>🍫 Épicerie sucrée</th>
+            <th>❄ Surgelé</th>
+            <th>🍷 Boissons</th>
+            <th>🧹 Produits ménagers</th>
+            <th>🧴 Hygiène &amp; Beauté</th>
+            <th>🛠️ Bricolage</th>
+            <th>📦 Autres</th>
+          </tr>
+        </thead>
 
-        <table class="excel-table dotted-borders" id="coursesTable">
-          <thead>
-            <tr>
-              <th>&#127826; Fruits &amp; Légumes</th>
-              <th>&#127831; Viandes &amp; Poissons</th>
-              <th>&#129472; Produits Laitiers</th>
-              <th>&#129366; Boulangerie &amp; Céréales</th>
-              <th>&#129474; Épicerie salée</th>
-              <th>&#127851; Épicerie sucrée</th>
-              <th>&#10052; Surgelé</th>
-              <th>&#127865; Boissons</th>
-              <th>&#129533; Produits ménagers</th>
-              <th>&#129524; Hygiène &amp; Beauté</th>
-              <th>&#128736;&#65039; Bricolage</th>
-            </tr>
-          </thead>
-
-          <tbody id="coursesBody">
-            <!-- Contenu généré en JS -->
-          </tbody>
-        </table>
-
-      </div>
-      <!-- ===== FIN DU TABLEAU DÉFILANT ===== -->
-
+        <tbody id="coursesBody">
+          <!-- Contenu généré en JS -->
+        </tbody>
+      </table>
     </section>
   </div>
 
-  <!-- ===== JAVASCRIPT FIREBASE ===== -->
   <script type="module">
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
@@ -194,7 +186,8 @@
             finalQty = totalBase;
           }
 
-        } else if (isVol) {
+        }
+        else if (isVol) {
 
           if (preferredUnit === 'L') {
             finalQty = totalBase / 1000;
@@ -206,7 +199,8 @@
             finalQty = totalBase;
           }
 
-        } else {
+        }
+        else {
           finalQty = totalBase;
         }
 
@@ -233,6 +227,23 @@
     const manualUnit = document.getElementById("manualUnit");
 
 
+    // ===== DÉTERMINER LA COLONNE =====
+
+    function getIngredientColumn(name) {
+
+      const col = Number(ingredientToCol[name]);
+
+      // Colonnes connues : 0 à 10
+      // Colonne 11 : Autres
+
+      if (Number.isInteger(col) && col >= 0 && col <= 10) {
+        return col;
+      }
+
+      return 11;
+    }
+
+
     // ===== CHARGER LES INGRÉDIENTS =====
 
     async function loadIngredientsList() {
@@ -256,6 +267,8 @@
       );
 
       const dataList = document.getElementById("ingredientsList");
+
+      dataList.innerHTML = "";
 
       ingredients.forEach(nom => {
 
@@ -292,6 +305,8 @@
 
       const dataList = document.getElementById("unitList");
 
+      dataList.innerHTML = "";
+
       unites.forEach(nom => {
 
         const option = document.createElement("option");
@@ -324,7 +339,10 @@
             nom: docSnap.id,
             qty: data.qty,
             unit: data.unit,
-            col: data.col,
+
+            // Recalcul de la catégorie
+            col: getIngredientColumn(docSnap.id),
+
             checked: data.checked,
             manuel: true
 
@@ -337,51 +355,87 @@
     }
 
 
-    // ===== AJOUT MANUEL =====
+    
+	// ===== AJOUT MANUEL =====
 
-    document.getElementById("addManualBtn")
-      .addEventListener("click", async () => {
+	document.getElementById("addManualBtn")
+	  .addEventListener("click", async () => {
 
-        const name = manualSelect.value.trim();
+		const inputName = manualSelect.value.trim();
 
-        const qty = parseFloat(
-          document.getElementById("manualQty").value
-        ) || 0;
+		const qty = parseFloat(
+		  document.getElementById("manualQty").value
+		) || 0;
 
-        const unit = manualUnit.value.trim();
+		const unit = manualUnit.value.trim();
 
-        if (!name || !unit) {
-          return alert("Sélectionnez un ingrédient et une unité");
-        }
+		if (!inputName || !unit) {
+		  return alert("Sélectionnez un ingrédient et une unité");
+		}
 
-        const col = ingredientToCol[name] ?? 0;
+		// Reconnaître le nom sans tenir compte des majuscules et accents
+		const normalizeName = str =>
+		  str.normalize("NFD")
+			.replace(/[\u0300-\u036f]/g, "")
+			.toLowerCase()
+			.trim();
 
-        await setDoc(doc(db, "courses", name), {
+		const name = Object.keys(ingredientToCol).find(
+		  ing => normalizeName(ing) === normalizeName(inputName)
+		) || inputName;
 
-          checked: false,
-          qty,
-          unit,
-          col,
-          manuel: true
+		const col = getIngredientColumn(name);
 
-        });
+		// Rechercher un ingrédient manuel déjà existant
+		const existing = manualIngredients.find(item =>
+		  normalizeName(item.nom) === normalizeName(name) &&
+		  item.unit.trim().toLowerCase() === unit.toLowerCase()
+		);
 
-        manualIngredients.push({
-          nom: name,
-          qty,
-          unit,
-          col,
-          checked: false,
-          manuel: true
-        });
+		let finalQty = qty;
 
-        renderCourses();
+		if (existing) {
+		  // Additionner les quantités
+		  finalQty = (parseFloat(existing.qty) || 0) + qty;
+		}
 
-        manualSelect.value = "";
-        document.getElementById("manualQty").value = "";
-        manualUnit.value = "";
+		// Enregistrer dans Firebase
+		await setDoc(doc(db, "courses", name), {
+		  checked: existing ? existing.checked : false,
+		  qty: finalQty,
+		  unit: unit,
+		  col: col,
+		  manuel: true
+		});
 
-      });
+		// Mettre à jour la liste locale
+		if (existing) {
+
+		  existing.qty = finalQty;
+
+		} else {
+
+		  manualIngredients.push({
+			nom: name,
+			qty: finalQty,
+			unit: unit,
+			col: col,
+			checked: false,
+			manuel: true
+		  });
+
+		}
+
+		// Actualiser le tableau
+		renderCourses();
+
+		// Vider les champs
+		manualSelect.value = "";
+		document.getElementById("manualQty").value = "";
+		manualUnit.value = "";
+
+	  });
+
 
 
     // ===== SUPPRIMER TOUS LES INGRÉDIENTS MANUELS =====
@@ -438,8 +492,10 @@
             }
 
             ingredientsRaw[ing].qtys.push({
+
               qty: val.qty,
               unit: val.unit
+
             });
 
           }
@@ -459,14 +515,15 @@
 
       const planningIngredients = await loadPlanningIngredients();
 
-      const cols = Array.from({ length: 11 }, () => []);
+      // 12 colonnes au lieu de 11
+      const cols = Array.from({ length: 12 }, () => []);
 
 
       // Ingrédients du planning
 
       Object.keys(planningIngredients).forEach(ing => {
 
-        const col = ingredientToCol[ing] ?? 0;
+        const col = getIngredientColumn(ing);
 
         cols[col].push({
 
@@ -484,11 +541,12 @@
 
       manualIngredients.forEach(item => {
 
-        const col = item.col ?? 0;
+        const col = getIngredientColumn(item.nom);
 
         cols[col].push({
 
           ...item,
+          col,
           checked: item.checked || false,
           manuel: true
 
@@ -539,13 +597,13 @@
 
       coursesBody.innerHTML = "";
 
-      const maxRows = Math.max(...cols.map(c => c.length);
+      const maxRows = Math.max(...cols.map(c => c.length));
 
       for (let i = 0; i < maxRows; i++) {
 
         const tr = document.createElement("tr");
 
-        for (let j = 0; j < 11; j++) {
+        for (let j = 0; j < 12; j++) {
 
           const td = document.createElement("td");
 
@@ -575,6 +633,7 @@
 
             }
 
+
             cb.checked = item.checked;
 
             cb.addEventListener("change", async () => {
@@ -592,11 +651,13 @@
                 await setDoc(
                   doc(db, "courses", item.nom),
                   {
+
                     checked: cb.checked,
                     qty: item.qty || 0,
                     unit: item.unit || "",
                     col: item.col || 0,
                     manuel: true
+
                   },
                   { merge: true }
                 );
