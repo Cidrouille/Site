@@ -1,15 +1,20 @@
+
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <!-- ===== MÉTADONNÉES & STYLE ===== -->
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
     <title>Menu et Liste de Courses</title>
+
     <link rel="stylesheet" href="/Site/Styles/style_index.css" />
     <script type="module" src="/Site/scripts/main.js"></script>
 </head>
 
 <body>
+
     <!-- ===== BARRE DE NAVIGATION ===== -->
     <nav>
         <a href="index.html">Ingrédients</a>
@@ -22,58 +27,85 @@
     <!-- ===== CONTENEUR PRINCIPAL ===== -->
     <div class="container">
 
-        <!-- ===== SECTION : Ingrédients ===== -->
+        <!-- ===== SECTION : INGRÉDIENTS ===== -->
         <section id="ingredients">
+
             <h2>Ingrédients</h2>
+
             <p class="centered-warning">
                 ⚠️ Connexion Internet requise pour sauvegarder toutes modifications ! ⚠️
             </p>
 
+            <!-- Bouton suppression générale -->
             <div style="text-align: center; margin-bottom: 1em;">
-                <button id="clearAllBtn">Effacer tous les ingrédients</button>
+                <button id="clearAllBtn">
+                    Effacer tous les ingrédients
+                </button>
             </div>
 
             <!-- ===== TABLEAU DES INGRÉDIENTS ===== -->
-            <table class="excel-table dotted-borders" id="ingredientsTable">
-                <thead>
-                    <tr>
-                        <th>🍎 Fruits &amp; Légumes</th>
-                        <th>🍗 Viandes &amp; Poissons</th>
-                        <th>🧀 Produits Laitiers</th>
-                        <th>🥐 Boulangerie &amp; Céréales</th>
-                        <th>🥫 Épicerie salée</th>
-                        <th>🍫 Épicerie sucrée</th>
-                        <th>❄️ Surgelé</th>
-                        <th>🍹 Boissons</th>
-                        <th>🧴 Produits ménagers</th>
-                        <th>🧼 Hygiène &amp; Beauté</th>
-                        <th>🛠️ Bricolage</th>
-                    </tr>
-                    <tr id="inputRow">
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                        <th><input type="text" placeholder="Ajouter..." /></th>
-                    </tr>
-                </thead>
-                <tbody id="ingredientsBody"></tbody>
-            </table>
+            <div class="table-responsive">
+
+                <table class="excel-table dotted-borders" id="ingredientsTable">
+
+                    <thead>
+                        <tr>
+                            <th>🍎 Fruits &amp; Légumes</th>
+                            <th>🍗 Viandes &amp; Poissons</th>
+                            <th>🧀 Produits Laitiers</th>
+                            <th>🥐 Boulangerie &amp; Céréales</th>
+                            <th>🥫 Épicerie salée</th>
+                            <th>🍫 Épicerie sucrée</th>
+                            <th>❄️ Surgelé</th>
+                            <th>🍹 Boissons</th>
+                            <th>🧴 Produits ménagers</th>
+                            <th>🧼 Hygiène &amp; Beauté</th>
+                            <th>🛠️ Bricolage</th>
+                        </tr>
+
+                        <!-- Ligne d'ajout -->
+                        <tr id="inputRow">
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                            <th><input type="text" placeholder="Ajouter..." /></th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="ingredientsBody"></tbody>
+
+                </table>
+
+            </div>
+
         </section>
+
     </div>
 
-    <!-- ===== SCRIPT PRINCIPAL (Firebase + gestion des ingrédients) ===== -->
+    <!-- ===== SCRIPT PRINCIPAL : FIREBASE ===== -->
     <script type="module">
+
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            getDocs,
+            deleteDoc,
+            doc
+        } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
 
         // ===== CONFIGURATION FIREBASE =====
+
         const firebaseConfig = {
             apiKey: "AIzaSyCJkZCKpb8poixAGPhYVUfuuafCnjnJh3o",
             authDomain: "liste-de-courses-8a78d.firebaseapp.com",
@@ -86,127 +118,271 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // ===== UTILS =====
-        const normalize = str => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-        const ingredientsData = Array.from({ length: 11 }, () => []); // 11 colonnes maintenant
+
+        // ===== VARIABLES =====
+
+        const normalize = str =>
+            str.normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase();
+
+        const ingredientsData = Array.from({ length: 11 }, () => []);
+
         const ingredientsIds = Array.from({ length: 11 }, () => []);
+
         const inputCells = document.querySelectorAll('#inputRow input');
+
         const tbody = document.getElementById('ingredientsBody');
 
+
         // ===== MISE À JOUR DU TABLEAU =====
+
         function updateIngredientTable() {
+
             tbody.innerHTML = '';
+
             const max = Math.max(...ingredientsData.map(col => col.length));
+
             for (let i = 0; i < max; i++) {
+
                 const tr = document.createElement('tr');
-                for (let j = 0; j < 11; j++) { // 11 colonnes
+
+                for (let j = 0; j < 11; j++) {
+
                     const td = document.createElement('td');
+
                     const item = ingredientsData[j][i];
+
                     if (item) {
+
                         td.textContent = item;
+
                         const btn = document.createElement('button');
+
                         btn.textContent = '×';
                         btn.className = 'delete-btn';
                         btn.title = 'Supprimer cet ingrédient';
+
                         btn.addEventListener('click', () => deleteIngredient(j, i));
+
                         td.appendChild(btn);
                     }
+
                     tr.appendChild(td);
                 }
+
                 tbody.appendChild(tr);
             }
         }
 
-        // ===== FIRESTORE =====
+
+        // ===== AJOUT DANS FIREBASE =====
+
         async function addToFirestore(colIndex, value) {
-            const docRef = await addDoc(collection(db, "ingredients"), { col: colIndex, nom: value });
+
+            const docRef = await addDoc(
+                collection(db, "ingredients"),
+                {
+                    col: colIndex,
+                    nom: value
+                }
+            );
+
             ingredientsIds[colIndex].push(docRef.id);
         }
 
+
+        // ===== CHARGEMENT DE FIREBASE =====
+
         async function loadFromFirestore() {
+
             const snapshot = await getDocs(collection(db, "ingredients"));
+
             const cols = Array.from({ length: 11 }, () => []);
+
             const ids = Array.from({ length: 11 }, () => []);
-            
+
             snapshot.forEach(docSnap => {
+
                 const data = docSnap.data();
-                if (typeof data.col === 'number' && typeof data.nom === 'string') {
+
+                if (
+                    typeof data.col === 'number' &&
+                    typeof data.nom === 'string'
+                ) {
+
                     cols[data.col]?.push(data.nom);
+
                     ids[data.col]?.push(docSnap.id);
                 }
             });
 
             cols.forEach((col, idx) => {
-                const paired = col.map((val, i) => ({ val, id: ids[idx][i] }));
-                paired.sort((a, b) => normalize(a.val).localeCompare(normalize(b.val)));
+
+                const paired = col.map((val, i) => ({
+                    val,
+                    id: ids[idx][i]
+                }));
+
+                paired.sort((a, b) =>
+                    normalize(a.val).localeCompare(normalize(b.val))
+                );
+
                 ingredientsData[idx] = paired.map(p => p.val);
+
                 ingredientsIds[idx] = paired.map(p => p.id);
+
             });
 
             updateIngredientTable();
         }
 
+
+        // ===== SUPPRESSION D'UN INGRÉDIENT =====
+
         async function deleteIngredient(colIndex, itemIndex) {
+
             const docId = ingredientsIds[colIndex][itemIndex];
+
             if (!docId) return;
 
             try {
+
                 await deleteDoc(doc(db, "ingredients", docId));
+
                 ingredientsData[colIndex].splice(itemIndex, 1);
+
                 ingredientsIds[colIndex].splice(itemIndex, 1);
+
                 updateIngredientTable();
+
             } catch (err) {
+
                 alert("Erreur lors de la suppression : " + err.message);
+
             }
         }
 
+
+        // ===== AJOUT D'UN INGRÉDIENT =====
+
         inputCells.forEach((input, colIndex) => {
+
             input.addEventListener('change', async () => {
+
                 const value = input.value.trim();
+
                 input.value = '';
+
                 if (!value) return;
 
                 const normalizedValue = normalize(value);
-                if (ingredientsData[colIndex].some(item => normalize(item) === normalizedValue)) return;
 
-                ingredientsData[colIndex].push(value);
-                ingredientsData[colIndex].sort((a, b) => normalize(a).localeCompare(normalize(b)));
-                updateIngredientTable();
-                await addToFirestore(colIndex, value);
+                // Vérifier si l'ingrédient existe déjà
+                if (
+                    ingredientsData[colIndex].some(
+                        item => normalize(item) === normalizedValue
+                    )
+                ) {
+                    return;
+                }
+
+                try {
+
+                    ingredientsData[colIndex].push(value);
+
+                    ingredientsData[colIndex].sort((a, b) =>
+                        normalize(a).localeCompare(normalize(b))
+                    );
+
+                    await addToFirestore(colIndex, value);
+
+                    updateIngredientTable();
+
+                } catch (err) {
+
+                    alert("Erreur lors de l'ajout : " + err.message);
+
+                }
+
             });
+
         });
 
+
+        // ===== SUPPRESSION DE TOUS LES INGRÉDIENTS =====
+
         async function clearAllIngredients() {
+
             const snapshot = await getDocs(collection(db, "ingredients"));
-            const batchDeletes = snapshot.docs.map(docSnap => deleteDoc(doc(db, "ingredients", docSnap.id)));
+
+            const batchDeletes = snapshot.docs.map(docSnap =>
+                deleteDoc(doc(db, "ingredients", docSnap.id))
+            );
+
             await Promise.all(batchDeletes);
 
             for (let i = 0; i < ingredientsData.length; i++) {
+
                 ingredientsData[i] = [];
+
                 ingredientsIds[i] = [];
             }
+
             updateIngredientTable();
         }
 
+
         document.getElementById('clearAllBtn').addEventListener('click', async () => {
-            if (confirm("Êtes-vous sûr de vouloir effacer tous les ingrédients ?")) {
-                await clearAllIngredients();
-                alert("Tous les ingrédients ont été effacés.");
+
+            if (
+                confirm("Êtes-vous sûr de vouloir effacer tous les ingrédients ?")
+            ) {
+
+                try {
+
+                    await clearAllIngredients();
+
+                    alert("Tous les ingrédients ont été effacés.");
+
+                } catch (err) {
+
+                    alert("Erreur lors de la suppression : " + err.message);
+
+                }
             }
+
         });
 
+
+        // ===== INITIALISATION =====
+
         await loadFromFirestore();
+
     </script>
 
-    <!-- ===== SCRIPT POUR NAVIGATION ENTRE SECTIONS ===== -->
+
+    <!-- ===== NAVIGATION ENTRE SECTIONS ===== -->
+
     <script>
+
         function showSection(id) {
+
             ['ingredients', 'recettes', 'planning', 'courses', 'setup'].forEach(sec => {
+
                 const el = document.getElementById(sec);
-                if (el) el.classList.toggle('hidden', sec !== id);
+
+                if (el) {
+                    el.classList.toggle('hidden', sec !== id);
+                }
+
             });
+
         }
+
         showSection('ingredients');
+
     </script>
+
 </body>
 </html>
