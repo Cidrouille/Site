@@ -1,299 +1,756 @@
 
-/* =========================
-   BODY & NAVIGATION
-========================= */
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="apple-touch-icon" href="Images/icone.png">
+  <link rel="manifest" href="manifest.json">
 
-body {
-    font-family: 'Segoe UI Emoji', 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: url('../Images/courses.png') no-repeat center center fixed;
-    background-size: cover;
-    color: #444;
-    margin: 0;
-    padding: 0;
-}
+  <title>Liste de Courses</title>
+  <link rel="stylesheet" href="Styles/style_courses.css" />
+</head>
+<body>
 
-/* Barre de navigation : version ordinateur originale */
-nav {
-    background: linear-gradient(90deg, #fbe8d3, #f6a192);
-    color: #5c2b24;
-    padding: 1rem 2rem;
-    display: flex;
-    gap: 1.5rem;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    border-bottom: 1px solid #f2b08f;
-}
+  <!-- ===== BARRE DE NAVIGATION ===== -->
+  <nav>
+    <a href="index.html">Ingrédients</a>
+    <a href="recette.html">Recettes</a>
+    <a href="planning.html">Planning Semaine</a>
+    <a href="courses.html">Liste de Courses</a>
+    <a href="setup.html">Paramètres</a>
+  </nav>
 
-nav a {
-    color: #5c2b24;
-    text-decoration: none;
-    font-weight: 600;
-    padding: 0.4rem 0.8rem;
-    border-radius: 6px;
-    transition: background-color 0.3s ease, color 0.3s ease;
-}
+  <!-- ===== CONTENEUR PRINCIPAL ===== -->
+  <div class="container">
+    <section id="courses">
+      <h2>Liste de Courses</h2>
 
-nav a:hover,
-nav a:focus {
-    background-color: rgba(92, 43, 36, 0.1);
-    color: #3b1915;
-}
+      <!-- ===== FORMULAIRE AJOUT MANUEL ===== -->
+      <div id="manualAdd" style="text-align:center; margin-bottom:20px;">
 
-/* =========================
-   CONTENEUR PRINCIPAL
-========================= */
+        <input list="ingredientsList" id="manualSelect"
+               placeholder="Rechercher un ingrédient">
+        <datalist id="ingredientsList"></datalist>
 
-.container {
-    padding: 2rem 3rem;
-    max-width: 1200px;
-    margin: auto;
+        <input type="number" id="manualQty" placeholder="Quantité">
 
-    /* Correction : aucune barre de défilement sur ordinateur */
-    overflow: visible;
-}
+        <input list="unitList" id="manualUnit" placeholder="Unité">
+        <datalist id="unitList"></datalist>
 
-h2 {
-    color: #b3522f;
-    margin-bottom: 1rem;
-    border-bottom: 2px solid #f6a192;
-    padding-bottom: 0.3rem;
-    text-align: center;
-}
+        <button id="addManualBtn">Ajouter</button>
+      </div>
 
-/* =========================
-   TABLEAU LISTE DE COURSES
-   STYLE ORDINATEUR ORIGINAL
-========================= */
+      <!-- ===== SUPPRESSION DES INGRÉDIENTS MANUELS ===== -->
+      <div style="text-align:center; margin-bottom:20px;">
+        <button id="clearManualBtn"
+          style="background-color:#e74c3c; color:white; border:none;
+          padding:5px 10px; border-radius:5px; cursor:pointer;">
+          Supprimer tous les ingrédients manuels
+        </button>
+      </div>
 
-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    background-color: transparent;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
-    border-radius: 8px;
-    overflow: hidden;
-}
+      <!-- ===== TABLEAU LISTE DE COURSES ===== -->
+	  <div class="table-responsive">
 
-thead {
-    background-color: #f6a192;
-    color: #6b1e1e;
-}
+	  <table class="excel-table dotted-borders" id="coursesTable">
+        <thead>
+          <tr>
+            <th>🍓 Fruits &amp; Légumes</th>
+            <th>🥩 Viandes &amp; Poissons</th>
+            <th>🧀 Produits Laitiers</th>
+            <th>🥖 Boulangerie &amp; Céréales</th>
+            <th>🧂 Épicerie salée</th>
+            <th>🍫 Épicerie sucrée</th>
+            <th>❄ Surgelé</th>
+            <th>🍷 Boissons</th>
+            <th>🧹 Produits ménagers</th>
+            <th>🧴 Hygiène &amp; Beauté</th>
+            <th>🛠️ Bricolage</th>
+            <th>📦 Autres</th>
+          </tr>
+        </thead>
 
-thead th {
-    padding: 0.75rem 1rem;
-    text-align: center;
-    font-weight: 700;
-    border-radius: 0;
-    border: 1px solid #f1d5c6;
-}
+        <tbody id="coursesBody">
+          <!-- Contenu généré en JS -->
+        </tbody>
+      </table>
+	  </div>
+    </section>
+  </div>
 
-tbody td {
-    padding: 0.6rem 1rem;
-    border: 1px solid #f1d5c6;
-    text-align: center;
-}
+  <script type="module">
 
-/* Alternance des lignes */
-tbody tr:nth-child(odd) {
-    background-color: #ffedf8;
-}
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
 
-tbody tr:nth-child(even) {
-    background-color: rgba(255, 239, 232);
-}
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      setDoc,
+      doc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
 
-/* Bordures arrondies */
-th,
-td {
-    border-radius: 6px;
-}
 
-/* Sur ordinateur, le conteneur ne défile pas */
-.table-responsive {
-    width: 100%;
-    max-width: 100%;
-    overflow: visible;
-}
+    // ===== CONFIGURATION FIREBASE =====
 
-/* =========================
-   FORMULAIRE & BOUTONS
-========================= */
+    const firebaseConfig = {
+      apiKey: "AIzaSyCJkZCKpb8poixAGPhYVUfuuafCnjnJh3o",
+      authDomain: "liste-de-courses-8a78d.firebaseapp.com",
+      projectId: "liste-de-courses-8a78d",
+      storageBucket: "liste-de-courses-8a78d.appspot.com",
+      messagingSenderId: "90294670968",
+      appId: "1:90294670968:web:901f321930a3a6342dbf8d"
+    };
 
-#manualAdd select,
-#manualAdd input,
-#manualAdd button {
-    padding: 0.5rem;
-    margin: 0.3rem;
-    border-radius: 6px;
-    border: 1px solid #f6a192;
-    font-size: 0.95rem;
-}
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-#manualAdd select,
-#manualAdd input {
-    background-color: #fff9f5;
-    color: #5c2b24;
-}
 
-#manualAdd button {
-    background: linear-gradient(135deg, #f8c6a4, #f6a192);
-    color: #6b1e1e;
-    border: none;
-    cursor: pointer;
-    font-weight: 600;
-    transition: all 0.25s ease;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-}
+    // ===== CONVERSION ET SOMME DES INGRÉDIENTS =====
 
-#manualAdd button:hover {
-    background: linear-gradient(135deg, #f6a192, #f07460);
-    transform: translateY(-2px);
-}
+    function convertAndSumIngredients(ingredientsRaw) {
 
-/* Bouton supprimer manuel */
-#clearManualBtn {
-    background: linear-gradient(135deg, #f19a8e, #e6645a) !important;
-    border: none;
-    padding: 0.6rem 1.2rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: all 0.25s ease;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-}
+      const result = {};
 
-#clearManualBtn:hover {
-    background: linear-gradient(135deg, #e6645a, #c9403d) !important;
-    transform: translateY(-2px);
-}
+      const massUnits = ['mg', 'g', 'kg'];
+      const volUnits = ['ml', 'cl', 'l'];
 
-/* =========================
-   RESPONSIVE MOBILE UNIQUEMENT
-========================= */
+      const massToMg = {
+        mg: 1,
+        g: 1000,
+        kg: 1e6
+      };
 
-@media (max-width: 768px) {
+      const volToMl = {
+        ml: 1,
+        cl: 10,
+        l: 1000
+      };
 
-    body {
-        background-attachment: scroll;
-        overflow-x: hidden;
+      Object.keys(ingredientsRaw).forEach(ing => {
+
+        const qtys = ingredientsRaw[ing].qtys;
+
+        const units = qtys.map(q => q.unit.toLowerCase());
+
+        const isMass = units.every(u => massUnits.includes(u));
+        const isVol = units.every(u => volUnits.includes(u));
+
+        let totalBase = 0;
+        let preferredUnit = qtys[0].unit;
+
+        if (isMass) {
+
+          if (units.includes('kg')) preferredUnit = 'Kg';
+          else if (units.includes('g')) preferredUnit = 'g';
+          else preferredUnit = 'mg';
+
+        } else if (isVol) {
+
+          if (units.includes('l')) preferredUnit = 'L';
+          else if (units.includes('cl')) preferredUnit = 'cL';
+          else preferredUnit = 'ml';
+
+        }
+
+        qtys.forEach(q => {
+
+          let qty = parseFloat(
+            q.qty.toString().replace(',', '.')
+          ) || 0;
+
+          const unit = q.unit.toLowerCase();
+
+          if (isMass) {
+            totalBase += qty * massToMg[unit];
+          }
+          else if (isVol) {
+            totalBase += qty * volToMl[unit];
+          }
+          else {
+            totalBase += qty;
+          }
+
+        });
+
+        let finalQty;
+
+        if (isMass) {
+
+          if (preferredUnit === 'Kg') {
+            finalQty = totalBase / 1e6;
+          }
+          else if (preferredUnit === 'g') {
+            finalQty = totalBase / 1000;
+          }
+          else {
+            finalQty = totalBase;
+          }
+
+        }
+        else if (isVol) {
+
+          if (preferredUnit === 'L') {
+            finalQty = totalBase / 1000;
+          }
+          else if (preferredUnit === 'cL') {
+            finalQty = totalBase / 10;
+          }
+          else {
+            finalQty = totalBase;
+          }
+
+        }
+        else {
+          finalQty = totalBase;
+        }
+
+        finalQty = Math.round(finalQty * 100) / 100;
+
+        result[ing] = {
+          qty: finalQty,
+          unit: preferredUnit
+        };
+
+      });
+
+      return result;
     }
 
-    /* Conteneur principal mobile */
-    .container {
-        width: 100%;
-        max-width: 100%;
-        padding: 0.8rem;
-        margin: 0;
-        overflow: visible;
+
+    // ===== VARIABLES =====
+
+    let ingredientToCol = {};
+    let manualIngredients = [];
+
+    const coursesBody = document.getElementById("coursesBody");
+    const manualSelect = document.getElementById("manualSelect");
+    const manualUnit = document.getElementById("manualUnit");
+
+
+    // ===== DÉTERMINER LA COLONNE =====
+
+    function getIngredientColumn(name) {
+
+      const col = Number(ingredientToCol[name]);
+
+      // Colonnes connues : 0 à 10
+      // Colonne 11 : Autres
+
+      if (Number.isInteger(col) && col >= 0 && col <= 10) {
+        return col;
+      }
+
+      return 11;
     }
 
-    #courses {
-        width: 100%;
-        max-width: 100%;
-        overflow: visible;
+
+    // ===== CHARGER LES INGRÉDIENTS =====
+
+    async function loadIngredientsList() {
+
+      const snap = await getDocs(collection(db, "ingredients"));
+
+      let ingredients = [];
+
+      snap.forEach(docSnap => {
+
+        const data = docSnap.data();
+
+        ingredientToCol[data.nom] = data.col;
+
+        ingredients.push(data.nom);
+
+      });
+
+      ingredients.sort((a, b) =>
+        a.localeCompare(b, "fr", { sensitivity: "base" })
+      );
+
+      const dataList = document.getElementById("ingredientsList");
+
+      dataList.innerHTML = "";
+
+      ingredients.forEach(nom => {
+
+        const option = document.createElement("option");
+
+        option.value = nom;
+
+        dataList.appendChild(option);
+
+      });
+
     }
 
-    /* Navigation mobile */
-    nav {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.6rem;
-        padding: 0.8rem;
+
+    // ===== CHARGER LES UNITÉS =====
+
+    async function loadUnitsList() {
+
+      const snap = await getDocs(collection(db, "Unites"));
+
+      let unites = [];
+
+      snap.forEach(docSnap => {
+
+        const data = docSnap.data();
+
+        unites.push(data.nom);
+
+      });
+
+      unites.sort((a, b) =>
+        a.localeCompare(b, "fr", { sensitivity: "base" })
+      );
+
+      const dataList = document.getElementById("unitList");
+
+      dataList.innerHTML = "";
+
+      unites.forEach(nom => {
+
+        const option = document.createElement("option");
+
+        option.value = nom;
+
+        dataList.appendChild(option);
+
+      });
+
     }
 
-    nav a {
-        font-size: 0.85rem;
+
+    // ===== CHARGER LES COURSES MANUELLES =====
+
+    async function loadCoursesData() {
+
+      manualIngredients = [];
+
+      const snap = await getDocs(collection(db, "courses"));
+
+      snap.forEach(docSnap => {
+
+        const data = docSnap.data();
+
+        if (data.manuel) {
+
+          manualIngredients.push({
+
+            nom: docSnap.id,
+            qty: data.qty,
+            unit: data.unit,
+
+            // Recalcul de la catégorie
+            col: getIngredientColumn(docSnap.id),
+
+            checked: data.checked,
+            manuel: true
+
+          });
+
+        }
+
+      });
+
     }
 
-    /* Titre */
-    h2 {
-        font-size: 1.2rem;
+
+    // ===== AJOUT MANUEL =====
+
+	document.getElementById("addManualBtn")
+	  .addEventListener("click", async () => {
+
+		const inputName = manualSelect.value.trim();
+
+		const qty = parseFloat(
+		  document.getElementById("manualQty").value
+		) || 0;
+
+		const unit = manualUnit.value.trim();
+
+		if (!inputName || !unit) {
+		  return alert("Sélectionnez un ingrédient et une unité");
+		}
+
+		// Reconnaître le nom sans tenir compte des majuscules et accents
+		const normalizeName = str =>
+		  str.normalize("NFD")
+			.replace(/[\u0300-\u036f]/g, "")
+			.toLowerCase()
+			.trim();
+
+		const name = Object.keys(ingredientToCol).find(
+		  ing => normalizeName(ing) === normalizeName(inputName)
+		) || inputName;
+
+		const col = getIngredientColumn(name);
+
+		// Rechercher un ingrédient manuel déjà existant
+		const existing = manualIngredients.find(item =>
+		  normalizeName(item.nom) === normalizeName(name) &&
+		  item.unit.trim().toLowerCase() === unit.toLowerCase()
+		);
+
+		let finalQty = qty;
+
+		if (existing) {
+		  // Additionner les quantités
+		  finalQty = (parseFloat(existing.qty) || 0) + qty;
+		}
+
+		// Enregistrer dans Firebase
+		await setDoc(doc(db, "courses", name), {
+		  checked: existing ? existing.checked : false,
+		  qty: finalQty,
+		  unit: unit,
+		  col: col,
+		  manuel: true
+		});
+
+		// Mettre à jour la liste locale
+		if (existing) {
+
+		  existing.qty = finalQty;
+
+		} else {
+
+		  manualIngredients.push({
+			nom: name,
+			qty: finalQty,
+			unit: unit,
+			col: col,
+			checked: false,
+			manuel: true
+		  });
+
+		}
+
+		// Actualiser le tableau
+		renderCourses();
+
+		// Vider les champs
+		manualSelect.value = "";
+		document.getElementById("manualQty").value = "";
+		manualUnit.value = "";
+
+	  });
+
+
+    // ===== SUPPRIMER TOUS LES INGRÉDIENTS MANUELS =====
+
+    document.getElementById("clearManualBtn")
+      ?.addEventListener("click", async () => {
+
+        if (!manualIngredients.length) {
+          return alert("Aucun ingrédient manuel à supprimer");
+        }
+
+        if (!confirm("Supprimer tous les ingrédients manuels ?")) {
+          return;
+        }
+
+        for (const item of manualIngredients) {
+
+          await deleteDoc(doc(db, "courses", item.nom));
+
+        }
+
+        manualIngredients = [];
+
+        renderCourses();
+
+      });
+
+
+    // ===== RÉCUPÉRER LES INGRÉDIENTS DU PLANNING =====
+
+    async function loadPlanningIngredients() {
+
+      const coursesSnap = await getDocs(collection(db, "courses"));
+
+      const ingredientsRaw = {};
+
+      coursesSnap.forEach(dayDoc => {
+
+        const dayData = dayDoc.data();
+
+        Object.keys(dayData).forEach(ing => {
+
+          const val = dayData[ing];
+
+          if (
+            val &&
+            typeof val === "object" &&
+            "qty" in val &&
+            "unit" in val
+          ) {
+
+            if (!ingredientsRaw[ing]) {
+              ingredientsRaw[ing] = { qtys: [] };
+            }
+
+            ingredientsRaw[ing].qtys.push({
+
+              qty: val.qty,
+              unit: val.unit
+
+            });
+
+          }
+
+        });
+
+      });
+
+      return convertAndSumIngredients(ingredientsRaw);
+
     }
 
-    /* Formulaire indépendant du tableau */
-    #manualAdd {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        max-width: 100%;
-        margin-left: auto;
-        margin-right: auto;
+
+    // ===== AFFICHAGE DU TABLEAU =====
+
+    async function renderCourses() {
+
+      const planningIngredients = await loadPlanningIngredients();
+
+      // 12 colonnes au lieu de 11
+      const cols = Array.from({ length: 12 }, () => []);
+
+
+      // Ingrédients du planning
+
+      Object.keys(planningIngredients).forEach(ing => {
+
+        const col = getIngredientColumn(ing);
+
+        cols[col].push({
+
+          nom: ing,
+          ...planningIngredients[ing],
+          checked: false,
+          manuel: false
+
+        });
+
+      });
+
+
+      // Ingrédients ajoutés manuellement
+
+      manualIngredients.forEach(item => {
+
+        const col = getIngredientColumn(item.nom);
+
+        cols[col].push({
+
+          ...item,
+          col,
+          checked: item.checked || false,
+          manuel: true
+
+        });
+
+      });
+
+
+      // ===== GESTION DES CASES COCHÉES =====
+
+      let saved = JSON.parse(
+        localStorage.getItem("planningChecked") || "{}"
+      );
+
+      const allCurrentIngredients = [
+
+        ...Object.keys(planningIngredients),
+        ...manualIngredients.map(i => i.nom)
+
+      ];
+
+      Object.keys(saved).forEach(ing => {
+
+        if (!allCurrentIngredients.includes(ing)) {
+          delete saved[ing];
+        }
+
+      });
+
+      localStorage.setItem(
+        "planningChecked",
+        JSON.stringify(saved)
+      );
+
+
+      // ===== TRI ALPHABÉTIQUE =====
+
+      cols.forEach(col => {
+
+        col.sort((a, b) =>
+          a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" })
+        );
+
+      });
+
+
+      // ===== CONSTRUCTION DU TABLEAU =====
+
+      coursesBody.innerHTML = "";
+
+      const maxRows = Math.max(...cols.map(c => c.length));
+
+      for (let i = 0; i < maxRows; i++) {
+
+        const tr = document.createElement("tr");
+
+        for (let j = 0; j < 12; j++) {
+
+          const td = document.createElement("td");
+
+          const item = cols[j][i];
+
+          if (item) {
+
+            const cb = document.createElement("input");
+
+            cb.type = "checkbox";
+
+
+            // Récupération des coches du planning
+
+            if (!item.manuel) {
+
+              const saved = JSON.parse(
+                localStorage.getItem("planningChecked") || "{}"
+              );
+
+              if (saved[item.nom] && planningIngredients[item.nom]) {
+                item.checked = true;
+              }
+              else {
+                item.checked = false;
+              }
+
+            }
+
+
+            cb.checked = item.checked;
+
+            cb.addEventListener("change", async () => {
+
+              item.checked = cb.checked;
+
+              td.style.textDecoration =
+                cb.checked ? "line-through" : "none";
+
+
+              // Ingrédients manuels : sauvegarde Firebase
+
+              if (item.manuel) {
+
+                await setDoc(
+                  doc(db, "courses", item.nom),
+                  {
+
+                    checked: cb.checked,
+                    qty: item.qty || 0,
+                    unit: item.unit || "",
+                    col: item.col || 0,
+                    manuel: true
+
+                  },
+                  { merge: true }
+                );
+
+              }
+
+              // Ingrédients du planning : sauvegarde locale
+
+              else {
+
+                const saved = JSON.parse(
+                  localStorage.getItem("planningChecked") || "{}"
+                );
+
+                saved[item.nom] = cb.checked;
+
+                localStorage.setItem(
+                  "planningChecked",
+                  JSON.stringify(saved)
+                );
+
+              }
+
+            });
+
+
+            td.appendChild(cb);
+
+            td.appendChild(
+              document.createTextNode(
+                ` ${item.nom} (${item.qty || ""} ${item.unit || ""})`
+              )
+            );
+
+
+            if (item.checked) {
+              td.style.textDecoration = "line-through";
+            }
+
+
+            // ===== SUPPRESSION INDIVIDUELLE =====
+
+            if (item.manuel) {
+
+              const delBtn = document.createElement("span");
+
+              delBtn.textContent = " ❌";
+              delBtn.style.color = "red";
+              delBtn.style.cursor = "pointer";
+
+              delBtn.addEventListener("click", async () => {
+
+                await deleteDoc(doc(db, "courses", item.nom));
+
+                manualIngredients = manualIngredients.filter(
+                  m => m.nom !== item.nom
+                );
+
+                renderCourses();
+
+              });
+
+              td.appendChild(delBtn);
+
+            }
+
+          }
+
+          tr.appendChild(td);
+
+        }
+
+        coursesBody.appendChild(tr);
+
+      }
+
     }
 
-    #manualAdd input {
-        max-width: 100%;
-        font-size: 16px;
-    }
 
-    /* Bouton de suppression indépendant */
-    #clearManualBtn {
-        max-width: 100%;
-        font-size: 0.85rem;
-    }
+    // ===== INITIALISATION =====
 
-    /* Seul le tableau défile horizontalement */
-    .table-responsive {
-        display: block;
-        width: 100%;
-        max-width: 100%;
-        overflow-x: auto;
-        overflow-y: hidden;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior-x: contain;
-        touch-action: pan-x pan-y;
-    }
+    (async function init() {
 
-    /* Largeur du tableau uniquement sur mobile */
-    #coursesTable {
-        width: 1320px;
-        min-width: 1320px;
-        table-layout: auto;
-        font-size: 0.82rem;
-    }
+      await loadIngredientsList();
+      await loadUnitsList();
+      await loadCoursesData();
 
-    #coursesTable th,
-    #coursesTable td {
-        min-width: 120px;
-        padding: 0.6rem;
-        white-space: normal;
-    }
-}
+      renderCourses();
 
-/* =========================
-   PETITS ÉCRANS
-========================= */
+    })();
 
-@media (max-width: 480px) {
+  </script>
 
-    body {
-        font-size: 14px;
-    }
-
-    h2 {
-        font-size: 1.2rem;
-    }
-
-    nav {
-        gap: 0.6rem;
-        padding: 0.8rem;
-    }
-
-    nav a {
-        font-size: 0.85rem;
-    }
-
-    #coursesTable {
-        font-size: 0.75rem;
-    }
-
-    #coursesTable th,
-    #coursesTable td {
-        min-width: 120px;
-        padding: 0.5rem;
-    }
-}
+</body>
+</html>
