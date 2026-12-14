@@ -90,7 +90,8 @@
       getDocs,
       setDoc,
       doc,
-      deleteDoc
+      deleteDoc,
+	  addDoc
     } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
 
 
@@ -328,35 +329,33 @@
 
     async function loadCoursesData() {
 
-      manualIngredients = [];
+	  manualIngredients = [];
 
-      const snap = await getDocs(collection(db, "courses"));
+	  const snap = await getDocs(collection(db, "courses"));
 
-      snap.forEach(docSnap => {
+	  snap.forEach(docSnap => {
 
-        const data = docSnap.data();
+		const data = docSnap.data();
 
-        if (data.manuel) {
+		if (data.manuel) {
 
-          manualIngredients.push({
+		  manualIngredients.push({
 
-            nom: docSnap.id,
-            qty: data.qty,
-            unit: data.unit,
+			id: docSnap.id,
+			nom: data.nom || docSnap.id,
+			qty: data.qty,
+			unit: data.unit,
+			col: getIngredientColumn(data.nom || docSnap.id),
+			checked: data.checked,
+			manuel: true
 
-            // Recalcul de la catégorie
-            col: getIngredientColumn(docSnap.id),
+		  });
 
-            checked: data.checked,
-            manuel: true
+		}
 
-          });
+	  });
 
-        }
-
-      });
-
-    }
+	}
 
 
     
@@ -377,7 +376,7 @@
 		  return alert("Sélectionnez un ingrédient et une unité");
 		}
 
-		// Reconnaître le nom sans tenir compte des majuscules et accents
+		// Normalisation du nom
 		const normalizeName = str =>
 		  str.normalize("NFD")
 			.replace(/[\u0300-\u036f]/g, "")
@@ -390,7 +389,7 @@
 
 		const col = getIngredientColumn(name);
 
-		// Rechercher un ingrédient manuel déjà existant
+		// Rechercher une entrée avec le même nom ET la même unité
 		const existing = manualIngredients.find(item =>
 		  normalizeName(item.nom) === normalizeName(name) &&
 		  item.unit.trim().toLowerCase() === unit.toLowerCase()
@@ -399,38 +398,52 @@
 		let finalQty = qty;
 
 		if (existing) {
+
 		  // Additionner les quantités
 		  finalQty = (parseFloat(existing.qty) || 0) + qty;
-		}
 
-		// Enregistrer dans Firebase
-		await setDoc(doc(db, "courses", name), {
-		  checked: existing ? existing.checked : false,
-		  qty: finalQty,
-		  unit: unit,
-		  col: col,
-		  manuel: true
-		});
+		  // Mettre à jour uniquement le document concerné
+		  await setDoc(doc(db, "courses", existing.id), {
 
-		// Mettre à jour la liste locale
-		if (existing) {
+			nom: name,
+			checked: existing.checked,
+			qty: finalQty,
+			unit: unit,
+			col: col,
+			manuel: true
+
+		  });
 
 		  existing.qty = finalQty;
 
 		} else {
 
-		  manualIngredients.push({
+		  // Créer un nouveau document avec un identifiant unique
+		  const docRef = await addDoc(collection(db, "courses"), {
+
 			nom: name,
-			qty: finalQty,
+			checked: false,
+			qty: qty,
+			unit: unit,
+			col: col,
+			manuel: true
+
+		  });
+
+		  manualIngredients.push({
+
+			id: docRef.id,
+			nom: name,
+			qty: qty,
 			unit: unit,
 			col: col,
 			checked: false,
 			manuel: true
+
 		  });
 
 		}
 
-		// Actualiser le tableau
 		renderCourses();
 
 		// Vider les champs
@@ -457,7 +470,7 @@
 
         for (const item of manualIngredients) {
 
-          await deleteDoc(doc(db, "courses", item.nom));
+          await deleteDoc(doc(db, "courses", item.id));
 
         }
 
@@ -653,7 +666,7 @@
               if (item.manuel) {
 
                 await setDoc(
-                  doc(db, "courses", item.nom),
+                  doc(db, "courses", item.id),
                   {
 
                     checked: cb.checked,
@@ -714,10 +727,10 @@
 
               delBtn.addEventListener("click", async () => {
 
-                await deleteDoc(doc(db, "courses", item.nom));
+                await deleteDoc(doc(db, "courses", item.id));
 
                 manualIngredients = manualIngredients.filter(
-                  m => m.nom !== item.nom
+                  m => m.id !== item.id
                 );
 
                 renderCourses();
