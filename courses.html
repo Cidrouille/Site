@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -6,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="apple-touch-icon" href="Images/icone.png">
   <link rel="manifest" href="manifest.json">
-
+  
   <title>Liste de Courses</title>
   <link rel="stylesheet" href="Styles/style_courses.css" />
 </head>
 <body>
-
   <!-- ===== BARRE DE NAVIGATION ===== -->
   <nav>
     <a href="index.html">Ingrédients</a>
@@ -29,71 +27,53 @@
       <!-- ===== FORMULAIRE AJOUT MANUEL ===== -->
       <div id="manualAdd" style="text-align:center; margin-bottom:20px;">
 
-        <input list="ingredientsList" id="manualSelect"
-               placeholder="Rechercher un ingrédient">
+        <!-- 🔍 Ingrédient avec datalist (meilleure recherche mobile) -->
+        <input list="ingredientsList" id="manualSelect" placeholder="Rechercher un ingrédient">
         <datalist id="ingredientsList"></datalist>
 
         <input type="number" id="manualQty" placeholder="Quantité">
 
+        <!-- 🔍 Unité avec datalist -->
         <input list="unitList" id="manualUnit" placeholder="Unité">
         <datalist id="unitList"></datalist>
 
         <button id="addManualBtn">Ajouter</button>
       </div>
 
-      <!-- ===== SUPPRESSION DES INGRÉDIENTS MANUELS ===== -->
+      <!-- Bouton pour supprimer tous les ingrédients manuels -->
       <div style="text-align:center; margin-bottom:20px;">
-        <button id="clearManualBtn"
-          style="background-color:#e74c3c; color:white; border:none;
-          padding:5px 10px; border-radius:5px; cursor:pointer;">
+        <button id="clearManualBtn" style="background-color:#e74c3c; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">
           Supprimer tous les ingrédients manuels
         </button>
       </div>
 
       <!-- ===== TABLEAU LISTE DE COURSES ===== -->
-	  <div class="table-responsive">
-
-	  <table class="excel-table dotted-borders" id="coursesTable">
+      <table class="excel-table dotted-borders" id="coursesTable">
         <thead>
           <tr>
-            <th>🍓 Fruits &amp; Légumes</th>
-            <th>🥩 Viandes &amp; Poissons</th>
-            <th>🧀 Produits Laitiers</th>
-            <th>🥖 Boulangerie &amp; Céréales</th>
-            <th>🧂 Épicerie salée</th>
-            <th>🍫 Épicerie sucrée</th>
-            <th>❄ Surgelé</th>
-            <th>🍷 Boissons</th>
-            <th>🧹 Produits ménagers</th>
-            <th>🧴 Hygiène &amp; Beauté</th>
-            <th>🛠️ Bricolage</th>
-            <th>📦 Autres</th>
+            <th>&#127826; Fruits &amp; Légumes</th>
+            <th>&#127831; Viandes &amp; Poissons</th>
+            <th>&#129472; Produits Laitiers</th>
+            <th>&#129366; Boulangerie &amp; Céréales</th>
+            <th>&#129474; Épicerie salée</th>
+            <th>&#127851; Épicerie sucrée</th>
+            <th>&#10052; Surgelé</th>
+            <th>&#127865; Boissons</th>
+            <th>&#129533; Produits ménagers</th>
+            <th>&#129524; Hygiène &amp; Beauté</th>
+            <th>&#128736;&#65039; Bricolage</th>
           </tr>
         </thead>
-
         <tbody id="coursesBody">
           <!-- Contenu généré en JS -->
         </tbody>
       </table>
-	  </div>
     </section>
   </div>
 
   <script type="module">
-
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-
-    import {
-      getFirestore,
-      collection,
-      getDocs,
-      setDoc,
-      doc,
-      deleteDoc
-    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
-
-
-    // ===== CONFIGURATION FIREBASE =====
+    import { getFirestore, collection, getDocs, setDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCJkZCKpb8poixAGPhYVUfuuafCnjnJh3o",
@@ -107,650 +87,259 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-
-    // ===== CONVERSION ET SOMME DES INGRÉDIENTS =====
-
+    // --- Conversion et somme des ingrédients ---
     function convertAndSumIngredients(ingredientsRaw) {
-
       const result = {};
-
       const massUnits = ['mg', 'g', 'kg'];
-      const volUnits = ['ml', 'cl', 'l'];
-
-      const massToMg = {
-        mg: 1,
-        g: 1000,
-        kg: 1e6
-      };
-
-      const volToMl = {
-        ml: 1,
-        cl: 10,
-        l: 1000
-      };
+      const volUnits  = ['ml', 'cl', 'l'];
+      const massToMg = { mg: 1, g: 1000, kg: 1e6 };
+      const volToMl  = { ml: 1, cl: 10, l: 1000 };
 
       Object.keys(ingredientsRaw).forEach(ing => {
-
         const qtys = ingredientsRaw[ing].qtys;
-
         const units = qtys.map(q => q.unit.toLowerCase());
-
-        const isMass = units.every(u => massUnits.includes(u));
-        const isVol = units.every(u => volUnits.includes(u));
-
+        let isMass = units.every(u => massUnits.includes(u));
+        let isVol  = units.every(u => volUnits.includes(u));
         let totalBase = 0;
         let preferredUnit = qtys[0].unit;
 
         if (isMass) {
-
           if (units.includes('kg')) preferredUnit = 'Kg';
           else if (units.includes('g')) preferredUnit = 'g';
           else preferredUnit = 'mg';
-
         } else if (isVol) {
-
           if (units.includes('l')) preferredUnit = 'L';
           else if (units.includes('cl')) preferredUnit = 'cL';
           else preferredUnit = 'ml';
-
         }
 
         qtys.forEach(q => {
-
-          let qty = parseFloat(
-            q.qty.toString().replace(',', '.')
-          ) || 0;
-
+          let qty = parseFloat(q.qty.toString().replace(',', '.')) || 0;
           const unit = q.unit.toLowerCase();
-
-          if (isMass) {
-            totalBase += qty * massToMg[unit];
-          }
-          else if (isVol) {
-            totalBase += qty * volToMl[unit];
-          }
-          else {
-            totalBase += qty;
-          }
-
+          if (isMass) totalBase += qty * massToMg[unit];
+          else if (isVol) totalBase += qty * volToMl[unit];
+          else totalBase += qty;
         });
 
         let finalQty;
-
         if (isMass) {
-
-          if (preferredUnit === 'Kg') {
-            finalQty = totalBase / 1e6;
-          }
-          else if (preferredUnit === 'g') {
-            finalQty = totalBase / 1000;
-          }
-          else {
-            finalQty = totalBase;
-          }
-
-        }
-        else if (isVol) {
-
-          if (preferredUnit === 'L') {
-            finalQty = totalBase / 1000;
-          }
-          else if (preferredUnit === 'cL') {
-            finalQty = totalBase / 10;
-          }
-          else {
-            finalQty = totalBase;
-          }
-
-        }
-        else {
+          if (preferredUnit === 'Kg') finalQty = totalBase / 1e6;
+          else if (preferredUnit === 'g') finalQty = totalBase / 1000;
+          else finalQty = totalBase;
+        } else if (isVol) {
+          if (preferredUnit === 'L') finalQty = totalBase / 1000;
+          else if (preferredUnit === 'cL') finalQty = totalBase / 10;
+          else finalQty = totalBase;
+        } else {
           finalQty = totalBase;
         }
 
         finalQty = Math.round(finalQty * 100) / 100;
-
-        result[ing] = {
-          qty: finalQty,
-          unit: preferredUnit
-        };
-
+        result[ing] = { qty: finalQty, unit: preferredUnit };
       });
-
       return result;
     }
 
-
-    // ===== VARIABLES =====
-
+    // --- Variables ---
     let ingredientToCol = {};
     let manualIngredients = [];
-
     const coursesBody = document.getElementById("coursesBody");
     const manualSelect = document.getElementById("manualSelect");
     const manualUnit = document.getElementById("manualUnit");
 
-
-    // ===== DÉTERMINER LA COLONNE =====
-
-    function getIngredientColumn(name) {
-
-      const col = Number(ingredientToCol[name]);
-
-      // Colonnes connues : 0 à 10
-      // Colonne 11 : Autres
-
-      if (Number.isInteger(col) && col >= 0 && col <= 10) {
-        return col;
-      }
-
-      return 11;
-    }
-
-
-    // ===== CHARGER LES INGRÉDIENTS =====
-
+    // --- Charger ingrédients et unités ---
     async function loadIngredientsList() {
-
       const snap = await getDocs(collection(db, "ingredients"));
-
       let ingredients = [];
-
       snap.forEach(docSnap => {
-
         const data = docSnap.data();
-
         ingredientToCol[data.nom] = data.col;
-
         ingredients.push(data.nom);
-
       });
-
-      ingredients.sort((a, b) =>
-        a.localeCompare(b, "fr", { sensitivity: "base" })
-      );
-
+      ingredients.sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
       const dataList = document.getElementById("ingredientsList");
-
-      dataList.innerHTML = "";
-
       ingredients.forEach(nom => {
-
         const option = document.createElement("option");
-
         option.value = nom;
-
         dataList.appendChild(option);
-
       });
-
     }
-
-
-    // ===== CHARGER LES UNITÉS =====
 
     async function loadUnitsList() {
-
       const snap = await getDocs(collection(db, "Unites"));
-
       let unites = [];
-
       snap.forEach(docSnap => {
-
         const data = docSnap.data();
-
         unites.push(data.nom);
-
       });
-
-      unites.sort((a, b) =>
-        a.localeCompare(b, "fr", { sensitivity: "base" })
-      );
-
+      unites.sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
       const dataList = document.getElementById("unitList");
-
-      dataList.innerHTML = "";
-
       unites.forEach(nom => {
-
         const option = document.createElement("option");
-
         option.value = nom;
-
         dataList.appendChild(option);
-
       });
-
     }
 
-
-    // ===== CHARGER LES COURSES MANUELLES =====
-
+    // --- Charger courses existantes (manuelles) ---
     async function loadCoursesData() {
-
       manualIngredients = [];
-
       const snap = await getDocs(collection(db, "courses"));
-
       snap.forEach(docSnap => {
-
         const data = docSnap.data();
-
         if (data.manuel) {
-
           manualIngredients.push({
-
             nom: docSnap.id,
             qty: data.qty,
             unit: data.unit,
-
-            // Recalcul de la catégorie
-            col: getIngredientColumn(docSnap.id),
-
+            col: data.col,
             checked: data.checked,
             manuel: true
-
           });
-
         }
-
       });
-
     }
 
-
-    // ===== AJOUT MANUEL =====
-
-	document.getElementById("addManualBtn")
-	  .addEventListener("click", async () => {
-
-		const inputName = manualSelect.value.trim();
-
-		const qty = parseFloat(
-		  document.getElementById("manualQty").value
-		) || 0;
-
-		const unit = manualUnit.value.trim();
-
-		if (!inputName || !unit) {
-		  return alert("Sélectionnez un ingrédient et une unité");
-		}
-
-		// Reconnaître le nom sans tenir compte des majuscules et accents
-		const normalizeName = str =>
-		  str.normalize("NFD")
-			.replace(/[\u0300-\u036f]/g, "")
-			.toLowerCase()
-			.trim();
-
-		const name = Object.keys(ingredientToCol).find(
-		  ing => normalizeName(ing) === normalizeName(inputName)
-		) || inputName;
-
-		const col = getIngredientColumn(name);
-
-		// Rechercher un ingrédient manuel déjà existant
-		const existing = manualIngredients.find(item =>
-		  normalizeName(item.nom) === normalizeName(name) &&
-		  item.unit.trim().toLowerCase() === unit.toLowerCase()
-		);
-
-		let finalQty = qty;
-
-		if (existing) {
-		  // Additionner les quantités
-		  finalQty = (parseFloat(existing.qty) || 0) + qty;
-		}
-
-		// Enregistrer dans Firebase
-		await setDoc(doc(db, "courses", name), {
-		  checked: existing ? existing.checked : false,
-		  qty: finalQty,
-		  unit: unit,
-		  col: col,
-		  manuel: true
-		});
-
-		// Mettre à jour la liste locale
-		if (existing) {
-
-		  existing.qty = finalQty;
-
-		} else {
-
-		  manualIngredients.push({
-			nom: name,
-			qty: finalQty,
-			unit: unit,
-			col: col,
-			checked: false,
-			manuel: true
-		  });
-
-		}
-
-		// Actualiser le tableau
-		renderCourses();
-
-		// Vider les champs
-		manualSelect.value = "";
-		document.getElementById("manualQty").value = "";
-		manualUnit.value = "";
-
-	  });
-
-
-    // ===== SUPPRIMER TOUS LES INGRÉDIENTS MANUELS =====
-
-    document.getElementById("clearManualBtn")
-      ?.addEventListener("click", async () => {
-
-        if (!manualIngredients.length) {
-          return alert("Aucun ingrédient manuel à supprimer");
-        }
-
-        if (!confirm("Supprimer tous les ingrédients manuels ?")) {
-          return;
-        }
-
-        for (const item of manualIngredients) {
-
-          await deleteDoc(doc(db, "courses", item.nom));
-
-        }
-
-        manualIngredients = [];
-
-        renderCourses();
-
+    // --- Ajouter manuel ---
+    document.getElementById("addManualBtn").addEventListener("click", async () => {
+      const name = manualSelect.value.trim();
+      const qty = parseFloat(document.getElementById("manualQty").value) || 0;
+      const unit = manualUnit.value.trim();
+      if (!name || !unit) return alert("Sélectionnez un ingrédient et une unité");
+      const col = ingredientToCol[name] ?? 0;
+      await setDoc(doc(db, "courses", name), {
+        checked: false, qty, unit, col, manuel: true
       });
+      manualIngredients.push({ nom: name, qty, unit, col, checked: false, manuel: true });
+      renderCourses();
+      manualSelect.value = "";
+      manualQty.value = "";
+      manualUnit.value = "";
+    });
 
+    // --- Supprimer tout manuel ---
+    document.getElementById("clearManualBtn")?.addEventListener("click", async () => {
+      if (!manualIngredients.length) return alert("Aucun ingrédient manuel à supprimer");
+      if (!confirm("Supprimer tous les ingrédients manuels ?")) return;
+      for (const item of manualIngredients) {
+        await deleteDoc(doc(db, "courses", item.nom));
+      }
+      manualIngredients = [];
+      renderCourses();
+    });
 
-    // ===== RÉCUPÉRER LES INGRÉDIENTS DU PLANNING =====
-
+    // --- Récupérer ingrédients du planning ---
     async function loadPlanningIngredients() {
-
       const coursesSnap = await getDocs(collection(db, "courses"));
-
       const ingredientsRaw = {};
-
       coursesSnap.forEach(dayDoc => {
-
         const dayData = dayDoc.data();
-
         Object.keys(dayData).forEach(ing => {
-
           const val = dayData[ing];
-
-          if (
-            val &&
-            typeof val === "object" &&
-            "qty" in val &&
-            "unit" in val
-          ) {
-
-            if (!ingredientsRaw[ing]) {
-              ingredientsRaw[ing] = { qtys: [] };
-            }
-
-            ingredientsRaw[ing].qtys.push({
-
-              qty: val.qty,
-              unit: val.unit
-
-            });
-
+          if (val && typeof val === "object" && "qty" in val && "unit" in val) {
+            if (!ingredientsRaw[ing]) ingredientsRaw[ing] = { qtys: [] };
+            ingredientsRaw[ing].qtys.push({ qty: val.qty, unit: val.unit });
           }
-
         });
-
       });
-
       return convertAndSumIngredients(ingredientsRaw);
-
     }
 
-
-    // ===== AFFICHAGE DU TABLEAU =====
-
-    async function renderCourses() {
-
+    // --- Rendu du tableau ---
+    async function renderCourses() {    
       const planningIngredients = await loadPlanningIngredients();
-
-      // 12 colonnes au lieu de 11
-      const cols = Array.from({ length: 12 }, () => []);
-
-
-      // Ingrédients du planning
+      const cols = Array.from({ length: 11 }, () => []);
 
       Object.keys(planningIngredients).forEach(ing => {
-
-        const col = getIngredientColumn(ing);
-
-        cols[col].push({
-
-          nom: ing,
-          ...planningIngredients[ing],
-          checked: false,
-          manuel: false
-
-        });
-
+        const col = ingredientToCol[ing] ?? 0;
+        cols[col].push({ nom: ing, ...planningIngredients[ing], checked: false, manuel: false });
       });
-
-
-      // Ingrédients ajoutés manuellement
 
       manualIngredients.forEach(item => {
-
-        const col = getIngredientColumn(item.nom);
-
-        cols[col].push({
-
-          ...item,
-          col,
-          checked: item.checked || false,
-          manuel: true
-
-        });
-
+        const col = item.col ?? 0;
+        cols[col].push({ ...item, checked: item.checked || false, manuel: true });
       });
 
-
-      // ===== GESTION DES CASES COCHÉES =====
-
-      let saved = JSON.parse(
-        localStorage.getItem("planningChecked") || "{}"
-      );
-
+      let saved = JSON.parse(localStorage.getItem("planningChecked") || "{}");
       const allCurrentIngredients = [
-
         ...Object.keys(planningIngredients),
         ...manualIngredients.map(i => i.nom)
-
       ];
-
       Object.keys(saved).forEach(ing => {
-
-        if (!allCurrentIngredients.includes(ing)) {
-          delete saved[ing];
-        }
-
+        if (!allCurrentIngredients.includes(ing)) delete saved[ing];
       });
+      localStorage.setItem("planningChecked", JSON.stringify(saved));
 
-      localStorage.setItem(
-        "planningChecked",
-        JSON.stringify(saved)
-      );
-
-
-      // ===== TRI ALPHABÉTIQUE =====
-
-      cols.forEach(col => {
-
-        col.sort((a, b) =>
-          a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" })
-        );
-
-      });
-
-
-      // ===== CONSTRUCTION DU TABLEAU =====
+      cols.forEach(col => col.sort((a, b) => a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" })));
 
       coursesBody.innerHTML = "";
-
       const maxRows = Math.max(...cols.map(c => c.length));
-
       for (let i = 0; i < maxRows; i++) {
-
         const tr = document.createElement("tr");
-
-        for (let j = 0; j < 12; j++) {
-
+        for (let j = 0; j < 11; j++) {
           const td = document.createElement("td");
-
           const item = cols[j][i];
-
           if (item) {
-
             const cb = document.createElement("input");
-
             cb.type = "checkbox";
 
-
-            // Récupération des coches du planning
-
             if (!item.manuel) {
-
-              const saved = JSON.parse(
-                localStorage.getItem("planningChecked") || "{}"
-              );
-
-              if (saved[item.nom] && planningIngredients[item.nom]) {
-                item.checked = true;
-              }
-              else {
-                item.checked = false;
-              }
-
+              const saved = JSON.parse(localStorage.getItem("planningChecked") || "{}");
+              if (saved[item.nom] && planningIngredients[item.nom]) item.checked = true;
+              else item.checked = false;
             }
-
 
             cb.checked = item.checked;
-
             cb.addEventListener("change", async () => {
-
               item.checked = cb.checked;
-
-              td.style.textDecoration =
-                cb.checked ? "line-through" : "none";
-
-
-              // Ingrédients manuels : sauvegarde Firebase
-
+              td.style.textDecoration = cb.checked ? "line-through" : "none";
               if (item.manuel) {
-
-                await setDoc(
-                  doc(db, "courses", item.nom),
-                  {
-
-                    checked: cb.checked,
-                    qty: item.qty || 0,
-                    unit: item.unit || "",
-                    col: item.col || 0,
-                    manuel: true
-
-                  },
-                  { merge: true }
-                );
-
-              }
-
-              // Ingrédients du planning : sauvegarde locale
-
-              else {
-
-                const saved = JSON.parse(
-                  localStorage.getItem("planningChecked") || "{}"
-                );
-
+                await setDoc(doc(db, "courses", item.nom), {
+                  checked: cb.checked,
+                  qty: item.qty || 0,
+                  unit: item.unit || "",
+                  col: item.col || 0,
+                  manuel: true
+                }, { merge: true });
+              } else {
+                const saved = JSON.parse(localStorage.getItem("planningChecked") || "{}");
                 saved[item.nom] = cb.checked;
-
-                localStorage.setItem(
-                  "planningChecked",
-                  JSON.stringify(saved)
-                );
-
+                localStorage.setItem("planningChecked", JSON.stringify(saved));
               }
-
             });
 
-
             td.appendChild(cb);
+            td.appendChild(document.createTextNode(` ${item.nom} (${item.qty || ""} ${item.unit || ""})`));
 
-            td.appendChild(
-              document.createTextNode(
-                ` ${item.nom} (${item.qty || ""} ${item.unit || ""})`
-              )
-            );
-
-
-            if (item.checked) {
-              td.style.textDecoration = "line-through";
-            }
-
-
-            // ===== SUPPRESSION INDIVIDUELLE =====
+            if (item.checked) td.style.textDecoration = "line-through";
 
             if (item.manuel) {
-
               const delBtn = document.createElement("span");
-
               delBtn.textContent = " ❌";
               delBtn.style.color = "red";
               delBtn.style.cursor = "pointer";
-
               delBtn.addEventListener("click", async () => {
-
                 await deleteDoc(doc(db, "courses", item.nom));
-
-                manualIngredients = manualIngredients.filter(
-                  m => m.nom !== item.nom
-                );
-
+                manualIngredients = manualIngredients.filter(m => m.nom !== item.nom);
                 renderCourses();
-
               });
-
               td.appendChild(delBtn);
-
             }
-
           }
-
           tr.appendChild(td);
-
         }
-
         coursesBody.appendChild(tr);
-
       }
-
     }
 
-
-    // ===== INITIALISATION =====
-
+    // --- Initialisation ---
     (async function init() {
-
       await loadIngredientsList();
       await loadUnitsList();
       await loadCoursesData();
-
       renderCourses();
-
     })();
-
   </script>
-
 </body>
 </html>
+
