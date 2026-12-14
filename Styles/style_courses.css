@@ -1,6 +1,8 @@
+
 /* =========================
-   BODY & NAVIGATION
+   STYLES GLOBAUX
 ========================= */
+
 body {
     font-family: 'Segoe UI Emoji', 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: url('../Images/courses.png') no-repeat center center fixed;
@@ -10,10 +12,28 @@ body {
     padding: 0;
 }
 
-/* Barre de navigation : gradient corail doux */
+.container {
+    padding: 2rem 3rem;
+    max-width: 1200px;
+    margin: auto;
+    overflow-x: auto;
+}
+
+h2 {
+    color: #b3522f;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #f6a192;
+    padding-bottom: 0.3rem;
+    text-align: center;
+}
+
+
+/* =========================
+   NAVIGATION
+========================= */
+
 nav {
-	
-    background: linear-gradient(90deg, #fbe8d3, #f6a192); /* pêche -> corail pastel */
+    background: linear-gradient(90deg, #fbe8d3, #f6a192);
     color: #5c2b24;
     padding: 1rem 2rem;
     display: flex;
@@ -34,35 +54,20 @@ nav a {
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-nav a:hover, nav a:focus {
+nav a:hover,
+nav a:focus {
     background-color: rgba(92, 43, 36, 0.1);
     color: #3b1915;
 }
 
-/* =========================
-   CONTENEUR PRINCIPAL
-========================= */
-.container {
-    padding: 2rem 3rem;
-    max-width: 1200px;
-    margin: auto;
-    overflow-x: auto;
-}
-
-h2 {
-    color: #b3522f;
-    margin-bottom: 1rem;
-    border-bottom: 2px solid #f6a192;
-    padding-bottom: 0.3rem;
-    text-align: center;
-}
 
 /* =========================
-   TABLEAU LISTE DE COURSES (style Excel-like adapté)
+   TABLEAUX GÉNÉRAUX
 ========================= */
+
 table {
     width: 100%;
-    border-collapse: separate; /* pour arrondir */
+    border-collapse: separate;
     border-spacing: 0;
     background-color: transparent;
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
@@ -71,8 +76,12 @@ table {
 }
 
 thead {
-    background-color: #f6a192; /* corail pastel uni */
+    background-color: #f6a192;
     color: #6b1e1e;
+}
+
+th {
+    font-family: 'Segoe UI Emoji', 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 thead th {
@@ -89,23 +98,61 @@ tbody td {
     text-align: center;
 }
 
-/* Alternance des lignes */
-tbody tr:nth-child(odd) {
+tbody tr:hover {
+    background-color: rgba(255, 239, 232);
+}
+
+
+/* =========================
+   STYLES EXCEL-LIKE
+========================= */
+
+.excel-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.excel-table thead th {
+    background-color: #f6a192;
+    color: #6b1e1e;
+    font-weight: 700;
+    word-wrap: break-word;
+    white-space: normal;
+    padding: 0.75rem 1rem;
+}
+
+.excel-table th,
+.excel-table td {
+    border: 1px solid #f1d5c6;
+    border-radius: 6px;
+}
+
+.excel-table tbody tr:nth-child(odd) {
     background-color: #ffedf8;
 }
 
-tbody tr:nth-child(even) {
-    background-color: rgba(255, 239, 232); /* pêche très clair */
+.excel-table tbody tr:nth-child(even) {
+    background-color: rgba(255, 239, 232);
 }
 
-/* Bordures arrondies pour les cellules */
-th, td {
-    border-radius: 6px;
+.excel-table tbody tr:nth-child(n+1) td {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
 }
+
+.excel-table tbody td {
+    min-width: 0;
+    font-family: monospace;
+    word-wrap: break-word;
+    white-space: normal;
+    padding: 0.4rem 0.6rem;
+}
+
 
 /* =========================
    FORMULAIRE & BOUTONS
 ========================= */
+
 #manualAdd select,
 #manualAdd input,
 #manualAdd button {
@@ -137,9 +184,14 @@ th, td {
     transform: translateY(-2px);
 }
 
-/* Bouton supprimer manuel */
+
+/* =========================
+   BOUTON SUPPRESSION MANUELLE
+========================= */
+
 #clearManualBtn {
     background: linear-gradient(135deg, #f19a8e, #e6645a) !important;
+    color: white;
     border: none;
     padding: 0.6rem 1.2rem;
     border-radius: 6px;
@@ -154,55 +206,150 @@ th, td {
     transform: translateY(-2px);
 }
 
+
 /* =========================
-   ✅ CORRECTIONS RESPONSIVE MOBILE (AJOUTÉES)
-   Ne modifie pas le style desktop
+   CONTENEUR TABLEAU
 ========================= */
+
+/* Sur ordinateur : affichage normal */
+.table-responsive {
+    width: 100%;
+}
+
+
+/* =========================================
+   RESPONSIVE MOBILE ET TABLETTE
+   Jusqu'à 768 pixels
+========================================= */
+
 @media (max-width: 768px) {
 
-  body {
-    background-attachment: scroll; /* évite effet zoom sur certains téléphones */
-  }
+    body {
+        background-attachment: scroll;
+    }
 
-  .container {
-    padding: 0.8rem;
-  }
+    .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.8rem;
+        margin: 0 auto;
+        overflow: visible;
+        box-sizing: border-box;
+    }
 
-  nav {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
-    padding: 0.8rem;
-  }
+    nav {
+        width: 100%;
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 0.8rem;
+        background: linear-gradient(90deg, #fbe8d3, #f6a192);
+    }
 
-  nav a {
-    font-size: 0.85rem;
-  }
+    nav a {
+        font-size: 0.85rem;
+        text-align: center;
+    }
 
-  table {
-    font-size: 0.82rem;
-  }
+    h2 {
+        font-size: 1.4rem;
+    }
 
-  thead th,
-  tbody td {
-    padding: 0.35rem;
-  }
+    #manualAdd {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    #manualAdd input,
+    #manualAdd select {
+        max-width: 100%;
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+
+    #clearManualBtn {
+        max-width: 100%;
+        font-size: 0.9rem;
+    }
+
+    /* Seul ce conteneur défile horizontalement */
+    .table-responsive {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 auto 20px;
+    }
+
+    /* 11 colonnes de 130 px = 1430 px */
+    #coursesTable {
+        width: 1430px;
+        min-width: 1430px;
+        max-width: none;
+        table-layout: fixed;
+        margin: 0;
+    }
+
+    #coursesTable th,
+    #coursesTable td {
+        width: 130px;
+        min-width: 130px;
+        max-width: 130px;
+        box-sizing: border-box;
+        padding: 0.6rem;
+        font-size: 0.85rem;
+        text-align: center;
+        vertical-align: middle;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+    }
+
+    #coursesTable thead th {
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+
+    #coursesTable input[type="checkbox"] {
+        max-width: 100%;
+    }
 }
 
-/* Réglage spécifique pour très petits écrans */
+
+/* =========================================
+   PETITS TÉLÉPHONES
+   Jusqu'à 480 pixels
+========================================= */
+
 @media (max-width: 480px) {
 
-  body {
-    font-size: 14px;
-  }
+    body {
+        font-size: 14px;
+    }
 
-  h2 {
-    font-size: 1.2rem;
-  }
+    h2 {
+        font-size: 1.2rem;
+    }
 
-  table {
-    font-size: 0.75rem;
-  }
+    nav {
+        gap: 0.6rem;
+        padding: 0.8rem;
+    }
+
+    nav a {
+        font-size: 0.85rem;
+    }
+
+    #coursesTable th,
+    #coursesTable td {
+        font-size: 0.8rem;
+    }
 }
-
-
