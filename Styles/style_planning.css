@@ -1,3 +1,4 @@
+
 /* =========================
    BODY & NAVIGATION
 ========================= */
@@ -5,7 +6,7 @@ body {
     font-family: 'Segoe UI Emoji', 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: url('../Images/planning.jpg') no-repeat center center;
     background-size: cover;
-    background-attachment: scroll; /* FIX POUR LE ZOOM SUR CERTAINS TÉLÉPHONES */
+    background-attachment: scroll;
     color: #333;
     margin: 0;
     padding: 0;
@@ -92,6 +93,7 @@ h2 {
 #jours-container::-webkit-scrollbar {
     display: none;
 }
+
 #jours-container {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -219,11 +221,9 @@ select.recette-select:not([value=""]) {
     font-weight: bold;
 }
 
-
 /* ==========================================================================
-   ✅ RESPONSIVE COMME courses.css
-   (corrige le zoom + réduit les cartes pour téléphones 360/375px)
-   ========================================================================== */
+   RESPONSIVE
+========================================================================== */
 @media (max-width: 768px) {
 
     body {
@@ -259,10 +259,15 @@ select.recette-select:not([value=""]) {
     tbody td {
         padding: 0.45rem 0.5rem;
     }
+
+    /* Défilement instantané pendant le déplacement de la barre */
+    #jours-container {
+        scroll-behavior: auto;
+    }
 }
 
 /* =========================
-   📱 Très petits écrans (<480px)
+   TRÈS PETITS ÉCRANS (<480px)
 ========================= */
 @media (max-width: 480px) {
 
@@ -275,7 +280,7 @@ select.recette-select:not([value=""]) {
     }
 
     .jour-card {
-        min-width: 280px; /* Évite le zoom forcé sur les écrans 360px */
+        min-width: 280px;
         padding: 0.6rem;
     }
 
