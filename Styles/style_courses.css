@@ -1,6 +1,8 @@
+
 /* =========================
    BODY & NAVIGATION
 ========================= */
+
 body {
     font-family: 'Segoe UI Emoji', 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: url('../Images/courses.png') no-repeat center center fixed;
@@ -10,18 +12,25 @@ body {
     padding: 0;
 }
 
-/* Barre de navigation : gradient corail doux */
+
+/* =========================
+   BARRE DE NAVIGATION
+========================= */
+
 nav {
-	
-    background: linear-gradient(90deg, #fbe8d3, #f6a192); /* pêche -> corail pastel */
+    background: linear-gradient(90deg, #fbe8d3, #f6a192);
     color: #5c2b24;
     padding: 1rem 2rem;
+
     display: flex;
     gap: 1.5rem;
+
     box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+
     position: sticky;
     top: 0;
     z-index: 10;
+
     border-bottom: 1px solid #f2b08f;
 }
 
@@ -31,17 +40,21 @@ nav a {
     font-weight: 600;
     padding: 0.4rem 0.8rem;
     border-radius: 6px;
+
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-nav a:hover, nav a:focus {
+nav a:hover,
+nav a:focus {
     background-color: rgba(92, 43, 36, 0.1);
     color: #3b1915;
 }
 
+
 /* =========================
    CONTENEUR PRINCIPAL
 ========================= */
+
 .container {
     padding: 2rem 3rem;
     max-width: 1200px;
@@ -57,21 +70,25 @@ h2 {
     text-align: center;
 }
 
+
 /* =========================
-   TABLEAU LISTE DE COURSES (style Excel-like adapté)
+   TABLEAU LISTE DE COURSES
 ========================= */
+
 table {
     width: 100%;
-    border-collapse: separate; /* pour arrondir */
+    border-collapse: separate;
     border-spacing: 0;
     background-color: transparent;
+
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+
     border-radius: 8px;
     overflow: hidden;
 }
 
 thead {
-    background-color: #f6a192; /* corail pastel uni */
+    background-color: #f6a192;
     color: #6b1e1e;
 }
 
@@ -89,23 +106,34 @@ tbody td {
     text-align: center;
 }
 
-/* Alternance des lignes */
+
+/* =========================
+   ALTERNANCE DES LIGNES
+========================= */
+
 tbody tr:nth-child(odd) {
     background-color: #ffedf8;
 }
 
 tbody tr:nth-child(even) {
-    background-color: rgba(255, 239, 232); /* pêche très clair */
+    background-color: rgba(255, 239, 232);
 }
 
-/* Bordures arrondies pour les cellules */
-th, td {
+
+/* =========================
+   BORDURES CELLULES
+========================= */
+
+th,
+td {
     border-radius: 6px;
 }
+
 
 /* =========================
    FORMULAIRE & BOUTONS
 ========================= */
+
 #manualAdd select,
 #manualAdd input,
 #manualAdd button {
@@ -128,7 +156,9 @@ th, td {
     border: none;
     cursor: pointer;
     font-weight: 600;
+
     transition: all 0.25s ease;
+
     box-shadow: 0 2px 6px rgba(0,0,0,0.12);
 }
 
@@ -137,7 +167,11 @@ th, td {
     transform: translateY(-2px);
 }
 
-/* Bouton supprimer manuel */
+
+/* =========================
+   BOUTON SUPPRIMER MANUEL
+========================= */
+
 #clearManualBtn {
     background: linear-gradient(135deg, #f19a8e, #e6645a) !important;
     border: none;
@@ -145,7 +179,9 @@ th, td {
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
+
     transition: all 0.25s ease;
+
     box-shadow: 0 2px 6px rgba(0,0,0,0.12);
 }
 
@@ -154,55 +190,229 @@ th, td {
     transform: translateY(-2px);
 }
 
-/* =========================
-   ✅ CORRECTIONS RESPONSIVE MOBILE (AJOUTÉES)
-   Ne modifie pas le style desktop
-========================= */
+
+/* =========================================
+   RESPONSIVE MOBILE ET TABLETTE
+   Jusqu'à 768 pixels
+========================================= */
+
 @media (max-width: 768px) {
 
-  body {
-    background-attachment: scroll; /* évite effet zoom sur certains téléphones */
-  }
+    body {
+        background-attachment: scroll;
+        overflow-x: hidden;
+    }
 
-  .container {
-    padding: 0.8rem;
-  }
 
-  nav {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
-    padding: 0.8rem;
-  }
+    /* =========================
+       CONTENEUR
+    ========================= */
 
-  nav a {
-    font-size: 0.85rem;
-  }
+    .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.8rem;
+        margin: 0 auto;
+        overflow-x: hidden;
+        box-sizing: border-box;
+    }
 
-  table {
-    font-size: 0.82rem;
-  }
 
-  thead th,
-  tbody td {
-    padding: 0.35rem;
-  }
+    /* =========================
+       NAVIGATION MOBILE
+    ========================= */
+
+    nav {
+        width: 100%;
+        box-sizing: border-box;
+
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+
+        gap: 0.6rem;
+        padding: 0.8rem;
+
+        background: linear-gradient(90deg, #fbe8d3, #f6a192);
+    }
+
+    nav a {
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+
+    /* =========================
+       TITRE
+    ========================= */
+
+    h2 {
+        font-size: 1.4rem;
+    }
+
+
+    /* =========================
+       FORMULAIRE FIXE ET CENTRÉ
+    ========================= */
+
+    #manualAdd {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+
+        display: flex;
+        flex-wrap: wrap;
+
+        justify-content: center;
+        align-items: center;
+
+        gap: 6px;
+
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    #manualAdd input,
+    #manualAdd select {
+        box-sizing: border-box;
+
+        max-width: 100%;
+
+        margin: 3px;
+
+        font-size: 16px;
+    }
+
+    #manualAdd button {
+        margin: 3px;
+        font-size: 0.9rem;
+    }
+
+
+    /* =========================
+       BOUTON SUPPRESSION FIXE
+    ========================= */
+
+    #clearManualBtn {
+        max-width: 100%;
+        font-size: 0.85rem;
+    }
+
+
+    /* =========================
+       TABLEAU DÉFILANT
+    ========================= */
+
+    .table-responsive {
+        display: block;
+
+        width: 100%;
+        max-width: 100%;
+
+        margin: 0 auto 20px;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        -webkit-overflow-scrolling: touch;
+
+        overscroll-behavior-x: contain;
+
+        box-sizing: border-box;
+    }
+
+
+    /* =========================
+       LARGEUR DU TABLEAU
+    ========================= */
+
+    #coursesTable {
+        width: max-content;
+        min-width: 100%;
+
+        table-layout: auto;
+
+        margin: 0;
+    }
+
+
+    /* =========================
+       LARGEUR DES COLONNES
+    ========================= */
+
+    #coursesTable th,
+    #coursesTable td {
+        min-width: 120px;
+
+        padding: 0.6rem;
+
+        font-size: 0.85rem;
+
+        text-align: center;
+
+        vertical-align: middle;
+
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+
+        box-sizing: border-box;
+    }
+
+
+    /* =========================
+       TITRES DES COLONNES
+    ========================= */
+
+    #coursesTable thead th {
+        line-height: 1.4;
+        font-size: 0.85rem;
+    }
+
+
+    /* =========================
+       CONTENU DU TABLEAU
+    ========================= */
+
+    #coursesTable tbody td {
+        white-space: normal;
+        line-height: 1.4;
+    }
+
 }
 
-/* Réglage spécifique pour très petits écrans */
+
+/* =========================================
+   PETITS TÉLÉPHONES
+   Jusqu'à 480 pixels
+========================================= */
+
 @media (max-width: 480px) {
 
-  body {
-    font-size: 14px;
-  }
+    body {
+        font-size: 14px;
+    }
 
-  h2 {
-    font-size: 1.2rem;
-  }
+    h2 {
+        font-size: 1.2rem;
+    }
 
-  table {
-    font-size: 0.75rem;
-  }
+    nav {
+        gap: 0.6rem;
+        padding: 0.8rem;
+    }
+
+    nav a {
+        font-size: 0.85rem;
+    }
+
+    #manualAdd input,
+    #manualAdd select {
+        font-size: 16px;
+    }
+
+    #coursesTable th,
+    #coursesTable td {
+        font-size: 0.8rem;
+    }
+
 }
-
-
