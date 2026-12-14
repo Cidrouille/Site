@@ -264,6 +264,10 @@ select.recette-select:not([value=""]) {
     #jours-container {
         scroll-behavior: auto;
     }
+	
+	#scrollbar-range {
+    touch-action: none;
+	}
 }
 
 /* =========================
