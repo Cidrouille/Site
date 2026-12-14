@@ -12,7 +12,7 @@ body {
     padding: 0;
 }
 
-/* Barre de navigation : gradient corail doux */
+/* Barre de navigation : version ordinateur originale */
 nav {
     background: linear-gradient(90deg, #fbe8d3, #f6a192);
     color: #5c2b24;
@@ -43,14 +43,15 @@ nav a:focus {
 
 /* =========================
    CONTENEUR PRINCIPAL
-   VERSION ORDINATEUR ORIGINALE
 ========================= */
 
 .container {
     padding: 2rem 3rem;
     max-width: 1200px;
     margin: auto;
-    overflow-x: auto;
+
+    /* Correction : aucune barre de défilement sur ordinateur */
+    overflow: visible;
 }
 
 h2 {
@@ -63,7 +64,7 @@ h2 {
 
 /* =========================
    TABLEAU LISTE DE COURSES
-   VERSION ORDINATEUR ORIGINALE
+   STYLE ORDINATEUR ORIGINAL
 ========================= */
 
 table {
@@ -110,14 +111,15 @@ td {
     border-radius: 6px;
 }
 
-/* Conteneur du tableau : aucun défilement forcé sur ordinateur */
+/* Sur ordinateur, le conteneur ne défile pas */
 .table-responsive {
     width: 100%;
+    max-width: 100%;
+    overflow: visible;
 }
 
 /* =========================
    FORMULAIRE & BOUTONS
-   VERSION ORIGINALE
 ========================= */
 
 #manualAdd select,
@@ -179,7 +181,7 @@ td {
         overflow-x: hidden;
     }
 
-    /* Conteneur général : pas de défilement horizontal */
+    /* Conteneur principal mobile */
     .container {
         width: 100%;
         max-width: 100%;
@@ -246,7 +248,7 @@ td {
         touch-action: pan-x pan-y;
     }
 
-    /* Largeur adaptée aux 12 colonnes sur mobile */
+    /* Largeur du tableau uniquement sur mobile */
     #coursesTable {
         width: 1320px;
         min-width: 1320px;
