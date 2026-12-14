@@ -284,124 +284,61 @@ table.excel-table td {
 
 
 /* =========================================
-   ADAPTATION MOBILE ET TABLETTE
-   Écrans jusqu'à 768 pixels
+   RESPONSIVE MOBILE ET TABLETTE
+   Jusqu'à 768 pixels
 ========================================= */
 
-@media screen and (max-width: 768px) {
+@media (max-width: 768px) {
 
-    /* Empêcher le débordement général */
-
-    html,
     body {
-        width: 100%;
-        max-width: 100%;
-        overflow-x: hidden;
+        background-attachment: scroll;
     }
 
-
-    /* =====================================
-       NAVIGATION MOBILE
-    ===================================== */
-
-    nav {
-        width: 100%;
-        max-width: 100%;
-
-        box-sizing: border-box;
-
-        display: grid;
-
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-
-        gap: 5px;
-
-        padding: 10px 6px;
-
-        background: linear-gradient(
-            90deg,
-            #007ACC,
-            #fdf3e7
-        );
-
-        overflow: visible;
-    }
-
-    nav a {
-        grid-column: span 2;
-
-        display: flex;
-
-        justify-content: center;
-        align-items: center;
-
-        text-align: center;
-
-        font-size: clamp(11px, 3.2vw, 15px);
-
-        padding: 8px 2px;
-
-        min-width: 0;
-
-        box-sizing: border-box;
-
-        white-space: normal;
-
-        line-height: 1.3;
-    }
-
-    /* Deuxième ligne centrée */
-
-    nav a:nth-child(4) {
-        grid-column: 2 / span 2;
-    }
-
-    nav a:nth-child(5) {
-        grid-column: 4 / span 2;
-    }
-
-
-    /* =====================================
-       CONTENEUR PRINCIPAL
-    ===================================== */
+    /* Conteneur principal */
 
     .container {
         width: 100%;
         max-width: 100%;
-
-        box-sizing: border-box;
-
-        padding: 15px 10px;
-
+        padding: 0.8rem;
         margin: 0 auto;
-
-        overflow-x: hidden;
+        overflow: visible;
     }
 
-    section {
+    /* Navigation sur deux lignes */
+
+    nav {
         width: 100%;
-        min-width: 0;
         box-sizing: border-box;
+
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+
+        gap: 0.6rem;
+        padding: 0.8rem;
+
+        background: linear-gradient(90deg, #007ACC, #fdf3e7);
     }
+
+    nav a {
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    /* Titre */
 
     h2 {
-        font-size: 24px;
+        font-size: 1.4rem;
     }
 
+    /* Message d'avertissement */
+
     .centered-warning {
-        font-size: 15px;
+        font-size: 0.95rem;
         padding: 0 5px;
     }
 
-    #clearAllBtn {
-        max-width: 100%;
-        font-size: 14px;
-    }
-
-
-    /* =====================================
-       TABLEAU DÉFILANT
-    ===================================== */
+    /* Tableau défilant */
 
     .table-responsive {
         display: block;
@@ -409,17 +346,15 @@ table.excel-table td {
         width: 100%;
         max-width: 100%;
 
-        margin: 0 auto 20px;
-
         overflow-x: auto;
         overflow-y: hidden;
 
         -webkit-overflow-scrolling: touch;
 
-        box-sizing: border-box;
-
-        scrollbar-width: thin;
+        margin: 0 auto 20px;
     }
+
+    /* Largeur du tableau */
 
     #ingredientsTable {
         width: 1430px;
@@ -427,12 +362,10 @@ table.excel-table td {
         max-width: none;
 
         table-layout: fixed;
-
         margin: 0;
     }
 
-
-    /* Largeur constante des 11 colonnes */
+    /* Largeur des colonnes */
 
     #ingredientsTable th,
     #ingredientsTable td {
@@ -442,84 +375,77 @@ table.excel-table td {
 
         box-sizing: border-box;
 
-        padding: 10px 8px;
+        padding: 0.6rem;
 
-        font-size: 15px;
-        line-height: 1.4;
-
-        white-space: normal;
-
-        word-break: normal;
-        overflow-wrap: break-word;
-
+        font-size: 0.85rem;
         text-align: center;
 
         vertical-align: middle;
-    }
 
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+    }
 
     /* Titres des catégories */
 
     #ingredientsTable thead th {
-        font-size: 14px;
+        font-size: 0.85rem;
         line-height: 1.4;
     }
-
 
     /* Champs d'ajout */
 
     #inputRow input {
         width: 100%;
-        min-width: 0;
-
         box-sizing: border-box;
 
-        font-size: 14px;
-
-        padding: 8px 5px;
+        font-size: 0.85rem;
+        padding: 0.4rem;
     }
 
-
-    /* Ingrédients */
-
-    #ingredientsTable tbody td {
-        font-size: 15px;
-    }
-
-
-    /* Boutons de suppression */
+    /* Boutons supprimer */
 
     #ingredientsTable .delete-btn {
-        font-size: 18px;
+        font-size: 1.1rem;
         right: 4px;
     }
 
+    /* Bouton effacer */
+
+    #clearAllBtn {
+        max-width: 100%;
+        font-size: 0.9rem;
+    }
 }
 
 
 /* =========================================
    PETITS TÉLÉPHONES
-   Écrans jusqu'à 380 pixels
+   Jusqu'à 480 pixels
 ========================================= */
 
-@media screen and (max-width: 380px) {
+@media (max-width: 480px) {
 
-    nav {
-        gap: 2px;
-        padding: 8px 3px;
-    }
-
-    nav a {
-        font-size: 11px;
-        padding: 7px 1px;
-    }
-
-    .container {
-        padding: 12px 6px;
+    body {
+        font-size: 14px;
     }
 
     h2 {
-        font-size: 21px;
+        font-size: 1.2rem;
+    }
+
+    nav {
+        gap: 0.6rem;
+        padding: 0.8rem;
+    }
+
+    nav a {
+        font-size: 0.85rem;
+    }
+
+    #ingredientsTable th,
+    #ingredientsTable td {
+        font-size: 0.8rem;
     }
 
 }
