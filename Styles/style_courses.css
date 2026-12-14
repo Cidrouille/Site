@@ -3,6 +3,10 @@
    BODY & NAVIGATION
 ========================= */
 
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: 'Segoe UI Emoji', 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: url('../Images/courses.png') no-repeat center center fixed;
@@ -10,27 +14,20 @@ body {
     color: #444;
     margin: 0;
     padding: 0;
+    overflow-x: hidden;
 }
 
-
-/* =========================
-   BARRE DE NAVIGATION
-========================= */
-
+/* Barre de navigation */
 nav {
     background: linear-gradient(90deg, #fbe8d3, #f6a192);
     color: #5c2b24;
     padding: 1rem 2rem;
-
     display: flex;
     gap: 1.5rem;
-
     box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-
     position: sticky;
     top: 0;
     z-index: 10;
-
     border-bottom: 1px solid #f2b08f;
 }
 
@@ -40,7 +37,6 @@ nav a {
     font-weight: 600;
     padding: 0.4rem 0.8rem;
     border-radius: 6px;
-
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -50,7 +46,6 @@ nav a:focus {
     color: #3b1915;
 }
 
-
 /* =========================
    CONTENEUR PRINCIPAL
 ========================= */
@@ -59,7 +54,15 @@ nav a:focus {
     padding: 2rem 3rem;
     max-width: 1200px;
     margin: auto;
-    overflow-x: auto;
+
+    /* IMPORTANT : aucun défilement ici */
+    overflow: visible;
+}
+
+#courses {
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
 }
 
 h2 {
@@ -70,69 +73,16 @@ h2 {
     text-align: center;
 }
 
-
 /* =========================
-   TABLEAU LISTE DE COURSES
+   FORMULAIRE AJOUT MANUEL
 ========================= */
 
-table {
+#manualAdd {
+    text-align: center;
+    margin-bottom: 20px;
     width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    background-color: transparent;
-
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
-
-    border-radius: 8px;
-    overflow: hidden;
+    max-width: 100%;
 }
-
-thead {
-    background-color: #f6a192;
-    color: #6b1e1e;
-}
-
-thead th {
-    padding: 0.75rem 1rem;
-    text-align: center;
-    font-weight: 700;
-    border-radius: 0;
-    border: 1px solid #f1d5c6;
-}
-
-tbody td {
-    padding: 0.6rem 1rem;
-    border: 1px solid #f1d5c6;
-    text-align: center;
-}
-
-
-/* =========================
-   ALTERNANCE DES LIGNES
-========================= */
-
-tbody tr:nth-child(odd) {
-    background-color: #ffedf8;
-}
-
-tbody tr:nth-child(even) {
-    background-color: rgba(255, 239, 232);
-}
-
-
-/* =========================
-   BORDURES CELLULES
-========================= */
-
-th,
-td {
-    border-radius: 6px;
-}
-
-
-/* =========================
-   FORMULAIRE & BOUTONS
-========================= */
 
 #manualAdd select,
 #manualAdd input,
@@ -156,9 +106,7 @@ td {
     border: none;
     cursor: pointer;
     font-weight: 600;
-
     transition: all 0.25s ease;
-
     box-shadow: 0 2px 6px rgba(0,0,0,0.12);
 }
 
@@ -167,9 +115,8 @@ td {
     transform: translateY(-2px);
 }
 
-
 /* =========================
-   BOUTON SUPPRIMER MANUEL
+   BOUTON SUPPRESSION MANUELLE
 ========================= */
 
 #clearManualBtn {
@@ -179,9 +126,7 @@ td {
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
-
     transition: all 0.25s ease;
-
     box-shadow: 0 2px 6px rgba(0,0,0,0.12);
 }
 
@@ -190,11 +135,75 @@ td {
     transform: translateY(-2px);
 }
 
+/* =========================
+   TABLEAU LISTE DE COURSES
+========================= */
 
-/* =========================================
-   RESPONSIVE MOBILE ET TABLETTE
-   Jusqu'à 768 pixels
-========================================= */
+/* Seul ce bloc peut défiler horizontalement */
+.table-responsive {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+/* Tableau */
+#coursesTable {
+    width: 100%;
+    min-width: 1320px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: transparent;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* En-tête */
+#coursesTable thead {
+    background-color: #f6a192;
+    color: #6b1e1e;
+}
+
+#coursesTable thead th {
+    padding: 0.75rem 1rem;
+    text-align: center;
+    font-weight: 700;
+    border-radius: 0;
+    border: 1px solid #f1d5c6;
+    min-width: 120px;
+}
+
+/* Cellules */
+#coursesTable tbody td {
+    padding: 0.6rem 1rem;
+    border: 1px solid #f1d5c6;
+    text-align: center;
+    min-width: 120px;
+}
+
+/* Alternance des lignes */
+#coursesTable tbody tr:nth-child(odd) {
+    background-color: #ffedf8;
+}
+
+#coursesTable tbody tr:nth-child(even) {
+    background-color: rgba(255, 239, 232);
+}
+
+/* Bordures arrondies */
+#coursesTable th,
+#coursesTable td {
+    border-radius: 6px;
+}
+
+/* =========================
+   RESPONSIVE MOBILE
+========================= */
 
 @media (max-width: 768px) {
 
@@ -203,188 +212,98 @@ td {
         overflow-x: hidden;
     }
 
-
-    /* =========================
-       CONTENEUR
-    ========================= */
-
+    /* Conteneur indépendant du tableau */
     .container {
         width: 100%;
         max-width: 100%;
         padding: 0.8rem;
-        margin: 0 auto;
-        overflow-x: hidden;
-        box-sizing: border-box;
+        margin: 0;
+        overflow: visible;
     }
 
+    #courses {
+        width: 100%;
+        max-width: 100%;
+        overflow: visible;
+    }
 
-    /* =========================
-       NAVIGATION MOBILE
-    ========================= */
-
+    /* Navigation sur deux lignes si nécessaire */
     nav {
         width: 100%;
-        box-sizing: border-box;
-
-        display: flex;
         flex-wrap: wrap;
         justify-content: center;
-
         gap: 0.6rem;
         padding: 0.8rem;
-
-        background: linear-gradient(90deg, #fbe8d3, #f6a192);
+        box-sizing: border-box;
     }
 
     nav a {
         font-size: 0.85rem;
-        text-align: center;
     }
 
-
-    /* =========================
-       TITRE
-    ========================= */
-
+    /* Titre indépendant */
     h2 {
-        font-size: 1.4rem;
+        font-size: 1.2rem;
+        width: 100%;
     }
 
-
-    /* =========================
-       FORMULAIRE FIXE ET CENTRÉ
-    ========================= */
-
+    /* Formulaire indépendant */
     #manualAdd {
-        width: 100%;
-        max-width: 100%;
-        box-sizing: border-box;
-
         display: flex;
         flex-wrap: wrap;
-
         justify-content: center;
         align-items: center;
-
-        gap: 6px;
-
+        width: 100%;
+        max-width: 100%;
         margin-left: auto;
         margin-right: auto;
     }
 
-    #manualAdd input,
-    #manualAdd select {
-        box-sizing: border-box;
-
+    #manualAdd input {
         max-width: 100%;
-
-        margin: 3px;
-
         font-size: 16px;
     }
 
     #manualAdd button {
-        margin: 3px;
         font-size: 0.9rem;
     }
 
-
-    /* =========================
-       BOUTON SUPPRESSION FIXE
-    ========================= */
-
+    /* Bouton de suppression indépendant */
     #clearManualBtn {
         max-width: 100%;
         font-size: 0.85rem;
     }
 
-
-    /* =========================
-       TABLEAU DÉFILANT
-    ========================= */
-
+    /* Défilement réservé au tableau */
     .table-responsive {
         display: block;
-
         width: 100%;
         max-width: 100%;
-
-        margin: 0 auto 20px;
-
         overflow-x: auto;
         overflow-y: hidden;
-
         -webkit-overflow-scrolling: touch;
-
         overscroll-behavior-x: contain;
-
-        box-sizing: border-box;
+        touch-action: pan-x pan-y;
     }
-
-
-    /* =========================
-       LARGEUR DU TABLEAU
-    ========================= */
 
     #coursesTable {
-        width: max-content;
-        min-width: 100%;
-
+        width: 1320px;
+        min-width: 1320px;
         table-layout: auto;
-
-        margin: 0;
+        font-size: 0.82rem;
     }
-
-
-    /* =========================
-       LARGEUR DES COLONNES
-    ========================= */
 
     #coursesTable th,
     #coursesTable td {
         min-width: 120px;
-
         padding: 0.6rem;
-
-        font-size: 0.85rem;
-
-        text-align: center;
-
-        vertical-align: middle;
-
-        overflow-wrap: break-word;
-        word-wrap: break-word;
-
-        box-sizing: border-box;
-    }
-
-
-    /* =========================
-       TITRES DES COLONNES
-    ========================= */
-
-    #coursesTable thead th {
-        line-height: 1.4;
-        font-size: 0.85rem;
-    }
-
-
-    /* =========================
-       CONTENU DU TABLEAU
-    ========================= */
-
-    #coursesTable tbody td {
         white-space: normal;
-        line-height: 1.4;
     }
-
 }
 
-
-/* =========================================
-   PETITS TÉLÉPHONES
-   Jusqu'à 480 pixels
-========================================= */
+/* =========================
+   PETITS ÉCRANS
+========================= */
 
 @media (max-width: 480px) {
 
@@ -405,14 +324,13 @@ td {
         font-size: 0.85rem;
     }
 
-    #manualAdd input,
-    #manualAdd select {
-        font-size: 16px;
+    #coursesTable {
+        font-size: 0.75rem;
     }
 
     #coursesTable th,
     #coursesTable td {
-        font-size: 0.8rem;
+        min-width: 120px;
+        padding: 0.5rem;
     }
-
 }
