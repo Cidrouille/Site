@@ -608,3 +608,20 @@ select.unite-select:focus {
         font-size: 0.85rem;
     }
 }
+
+@media (max-width: 768px) {
+    #coursesProgress .progress-track {
+        display: block !important;
+        width: 100% !important;
+        height: 13px !important;
+        min-height: 13px !important;
+        background: #eadfd2 !important;
+        overflow: hidden !important;
+    }
+
+    #coursesProgress #progressBar {
+        display: block !important;
+        height: 100% !important;
+        min-height: 13px !important;
+    }
+}
