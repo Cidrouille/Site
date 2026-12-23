@@ -272,11 +272,11 @@ select.recette-select:not([value=""]) {
 
     /* Défilement horizontal directement au doigt */
     #jours-container {
-        overflow-x: auto;
-        overflow-y: hidden;
-        -webkit-overflow-scrolling: touch;
-        scroll-behavior: auto;
-        touch-action: pan-x;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: auto;
+    touch-action: auto;
     }
 
     /* Masquer la barre personnalisée sur mobile */
