@@ -405,3 +405,106 @@ tbody tr:hover {
         font-size: 0.8rem;
     }
 }
+
+
+/* =========================
+   BARRE DE PROGRESSION COURSES
+========================= */
+
+#coursesProgress {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto 25px auto;
+    padding: 15px 20px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #e0cfc1;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.progress-info,
+.progress-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.progress-info {
+    color: #5a3e36;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+#progressPercent {
+    color: #b35900;
+    font-size: 1.3rem;
+}
+
+.progress-track {
+    width: 100%;
+    height: 13px;
+    background: #eadfd2;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#progressBar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #d4880c, #e6a23c);
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.progress-details {
+    margin-top: 9px;
+    font-size: 0.85rem;
+    color: #77665b;
+}
+
+/* =========================
+   RESPONSIVE MOBILE
+========================= */
+
+@media (max-width: 768px) {
+
+    #coursesProgress {
+        width: 100%;
+        padding: 13px;
+        margin-bottom: 20px;
+    }
+
+    .progress-info {
+        font-size: 0.95rem;
+    }
+
+    #progressPercent {
+        font-size: 1.2rem;
+    }
+
+    .progress-details {
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+
+    #coursesProgress {
+        padding: 12px;
+        border-radius: 10px;
+    }
+
+    .progress-info {
+        font-size: 0.85rem;
+    }
+
+    .progress-details {
+        font-size: 0.75rem;
+    }
+
+    .progress-track {
+        height: 11px;
+    }
+}
